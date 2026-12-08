@@ -1,145 +1,113 @@
 import React from 'react'
-import { motion } from 'framer-motion'
-import "../CSS/Home.css"
-import '../index.css'
+import Elias from '@/components/ui/elias-author-hero'
+
+const FEATURED_PROJECTS = [
+  {
+    label: 'Featured Project',
+    title: 'Personal Portfolio',
+    coverLines: ['Personal', 'Portfolio'],
+    topics: ['React', 'Vite', 'Motion'],
+    art: 'sunrise',
+    colors: { cover: '#f8dccb', type: '#171412', spine: '#ff4829' },
+    chapter: 'Overview',
+    chapterTitle: 'Personal Portfolio',
+    text: 'Modern responsive developer portfolio with gallery, certificates, resume and UI animations.',
+    href: 'https://shanmukha-portfolio-three.vercel.app',
+  },
+  {
+    label: 'Featured Project',
+    title: 'MCA Study Hub',
+    coverLines: ['MCA', 'Study Hub'],
+    topics: ['React', 'Django', 'MySQL'],
+    art: 'lamp',
+    colors: { cover: '#d3e3d2', type: '#171412', spine: '#171412' },
+    chapter: 'Overview',
+    chapterTitle: 'MCA Study Hub',
+    text: 'Full-stack academic platform for MCA students to upload and download notes & PYQs with JWT auth and admin panel.',
+    href: 'https://mca-study-hub.vercel.app',
+  },
+  {
+    label: 'Featured Project',
+    title: 'Smart EV Station Locator',
+    coverLines: ['Smart EV', 'Locator'],
+    topics: ['JavaScript', 'Django', 'MySQL'],
+    art: 'path',
+    colors: { cover: '#e2daf0', type: '#171412', spine: '#ff4829' },
+    chapter: 'Overview',
+    chapterTitle: 'Smart EV Station Locator',
+    text: 'Python full-stack application to locate nearby EV charging stations with an admin dashboard.',
+    href: 'https://tharun123-dev.github.io/EVStationLocatorr/frontend/index.html',
+  },
+  {
+    label: 'Featured Project',
+    title: 'Smart Canteen Menu',
+    coverLines: ['Smart', 'Canteen'],
+    topics: ['Python', 'Django', 'CSS'],
+    art: 'days',
+    colors: { cover: '#d3e6f1', type: '#171412', spine: '#171412' },
+    chapter: 'Overview',
+    chapterTitle: 'Smart Canteen Menu',
+    text: 'Food ordering and management system for colleges with admin control and student dashboard.',
+    href: 'https://smart-menu-canteen.onrender.com/',
+  },
+]
 
 export default function Home() {
-  const professions = [
-    'AI Enthusiast',
-    'Backend Developer',
-    "Frontend Developer",
-    'Computer Vision Researcher',
-    'Full Stack Developer',
-  ]
-
-  const quickLinks = [
-    { img: "/github.png", title: 'GitHub', link: 'https://github.com/shannu1653' },
-    { img: "/linkedin.png", title: 'LinkedIn', link: 'https://www.linkedin.com/in/shanmukhapenta//' },
-    { img: "/gmail.png", title: 'Email', link: 'mailto:pentashanmukha2002@gmail.com' },
-    { img: "/whatsapp.png", title: 'WhatsApp', link: 'https://wa.me/+918096085857' },
-    { img: "/insta.png", title: 'Instagram', link: 'https://www.instagram.com/mr.shannu1653/' },
-    { img: "/facebook.png", title: 'Facebook', link: 'https://www.facebook.com/shanmukhap.penta/' },
-  ]
-
   return (
-    <section className="home-section">
-
-      <style>
-        {`
-          @keyframes typing { from { width: 0; } to { width: 100%; } }
-          @keyframes blink { 50% { border-color: transparent; } }
-        `}
-      </style>
-
-      <div className="home-top">
-
-        <motion.div
-          initial={{ opacity: 0, x: -60 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1 }}
-          className="photo-container"
-        >
-          <motion.div
-            animate={{ rotate: [0, 360] }}
-            transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-            className="photo-ring"
-          />
-
-          <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            className="photo-frame"
-          >
-            <motion.img
-              src="/photo.png"
-              alt="Shanmukha Penta"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 1 }}
-              className="profile-photo"
-            />
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, x: 60 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1 }}
-          className="home-info"
-        >
-          <h1 className="home-title">
-            Hi, I’m{' '}
-            <motion.span
-              animate={{ backgroundPositionX: ['0%', '200%'] }}
-              transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-              className="home-name"
-            >
-              Shanmukha Penta
-            </motion.span>
-          </h1>
-
-          <p className="typing-effect">
-            Python Fullstack Developer | Frontend Developer | Backend Developer
-          </p>
-
-          <motion.div className="profession-tags">
-            {professions.map((role, i) => (
-              <motion.div
-                key={i}
-                whileHover={{ scale: 1.05, background: 'linear-gradient(90deg,var(--accent),var(--accent-2))' }}
-                transition={{ type: 'spring', stiffness: 200 }}
-                className="profession-tag"
-              >
-                {role}
-              </motion.div>
-            ))}
-          </motion.div>
-
-          <motion.div className="info-cards">
-            {[
-              { label: '📍 Location', value: 'Vizianagaram, Andhra Pradesh, India' },
-              { label: '💼 Expertise', value: 'Python/DSA, Problem Solving' },
-              { label: '📧 Contact', value: 'pentashanmukha2002@gmail.com' },
-            ].map((info, i) => (
-              <motion.div
-                key={i}
-                whileHover={{ y: -4, scale: 1.05 }}
-                transition={{ type: 'spring', stiffness: 250 }}
-                className="info-card"
-              >
-                <strong>{info.label}</strong>
-                <p>{info.value}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </motion.div>
-      </div>
-
-      <motion.div className="quick-links">
-        <h2 className="quick-links-title">Connect with me</h2>
-
-        <div className="quick-links-list">
-          {quickLinks.map((item, i) => (
-            <motion.a
-              key={i}
-              href={item.link}
-              title={item.title}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.15, rotate: 5 }}
-              transition={{ type: 'spring', stiffness: 250 }}
-            >
-              <motion.img
-                src={item.img}
-                alt={item.title}
-                whileHover={{ filter: 'drop-shadow(0 0 15px var(--accent)) brightness(1.2)' }}
-                className="quick-link-img"
-              />
-            </motion.a>
-          ))}
-        </div>
-      </motion.div>
-
-    </section>
+    <Elias
+      brand={{ name: 'SP', href: '#/' }}
+      navLinks={{
+        left: [
+          { label: 'Home', href: '#/', active: true },
+          { label: 'Projects', href: '#/projects' },
+          { label: 'Skills', href: '#/skills' },
+        ],
+        right: [
+          { label: 'About', href: '#/about' },
+          { label: 'Resume', href: '#/resume' },
+          { label: 'Blog', href: '#/blog' },
+        ],
+      }}
+      navCta={{ label: 'Contact', href: '#/contact' }}
+      navStatus={{ label: '', detail: '' }}
+      name={{ first: 'Penta', last: 'Shanmukha' }}
+      intro={{
+        roles: ['Full Stack Developer', 'Python Developer', 'AI Enthusiast'],
+        headline: ['Building web apps', 'with Python, Django', 'and React.'],
+        description:
+          'Full stack developer based in Vizianagaram, India, with an interest in AI and computer vision.',
+      }}
+      portrait={{
+        src: '/portrait.png',
+        alt: 'Penta Shanmukha',
+        width: 1369,
+        height: 864,
+      }}
+      books={FEATURED_PROJECTS}
+      bookCard={{
+        href: '#/projects',
+        open: 'Open',
+        close: 'Close and show the next project',
+        folio: '1',
+      }}
+      letter={{
+        eyebrow: 'A letter to tomorrow',
+        greeting: 'Dear tomorrow,',
+        stamp: 'Seal & Send',
+        postmark: 'Tomorrow',
+        seal: 'S',
+        sealing: 'Sealing',
+        messages: [
+          'I will solve one DSA problem before breakfast.',
+          'I will ship one small feature and test it well.',
+          'I will learn one thing I did not know today.',
+        ],
+        counter: 'Letter',
+      }}
+      socialLinks={[
+        { label: 'GitHub', href: 'https://github.com/shannu1653' },
+        { label: 'LinkedIn', href: 'https://www.linkedin.com/in/shanmukhapenta/' },
+      ]}
+    />
   )
 }

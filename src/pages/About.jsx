@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FaUniversity, FaSchool, FaGraduationCap } from "react-icons/fa";
 import "../CSS/About.css";
@@ -249,6 +250,22 @@ const AboutMe = () => {
             </motion.div>
           </div>
         </motion.div>
+
+        <div
+          style={{
+            marginTop: "2rem",
+            display: "flex",
+            gap: "1rem",
+            fontSize: "0.9rem",
+          }}
+        >
+          <Link to="/gallery" style={{ color: "var(--accent)", textDecoration: "none" }}>
+            Gallery →
+          </Link>
+          <Link to="/certificates" style={{ color: "var(--accent)", textDecoration: "none" }}>
+            Certificates →
+          </Link>
+        </div>
       </motion.div>
     </div>
   );
