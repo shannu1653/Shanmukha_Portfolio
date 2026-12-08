@@ -1,10 +1,12 @@
-import React from 'react'
+import React, { useRef } from 'react'
+import { m, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import {
   Card,
   InkButton,
   PageHeader,
   PASTEL_SEQUENCE,
   Tag,
+  useMediaQuery,
 } from '@/components/editorial/EditorialUI'
 
 const PROJECTS = [
@@ -66,7 +68,101 @@ const PROJECTS = [
   },
 ]
 
+function ProjectCardContent({ project, idx }) {
+  return (
+    <>
+      <div className='ed-project-media'>
+        <img
+          src={project.ss}
+          alt={project.title}
+          loading='lazy'
+          decoding='async'
+          className='ed-project-img'
+        />
+      </div>
+
+      <div className='ed-project-body'>
+        <span className='ed-project-index'>
+          Project {String(idx + 1).padStart(2, '0')}
+        </span>
+        <h2 className='ed-project-title'>{project.title}</h2>
+        <p className='ed-project-desc'>{project.desc}</p>
+
+        <div className='ed-project-tags'>
+          {project.tech.map((tech) => (
+            <Tag key={tech}>{tech}</Tag>
+          ))}
+        </div>
+
+        <div className='ed-project-actions'>
+          <InkButton
+            label='Code'
+            href={project.code}
+            external
+            size='sm'
+            icon='right'
+            ariaLabel={`View source code for ${project.title}`}
+          />
+          {project.live && project.live !== '#' && (
+            <InkButton
+              label='Live'
+              href={project.live}
+              external
+              size='sm'
+              icon='up-right'
+              ariaLabel={`Open live demo for ${project.title}`}
+            />
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
+function StackedMobileProjectCard({ project, idx }) {
+  const wrapRef = useRef(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ['start 18%', 'end 10%'],
+  })
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.94])
+  const rotateX = useTransform(scrollYProgress, [0, 1], [0, -5])
+  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0.86])
+  const stickyOffset = Math.min(idx, 3) * 10
+
+  return (
+    <div
+      ref={wrapRef}
+      className='ed-project-stack-item'
+      style={{
+        top: `calc(74px + env(safe-area-inset-top, 0px) + ${stickyOffset}px)`,
+        zIndex: idx + 1,
+      }}
+    >
+      <m.div
+        style={
+          reduceMotion
+            ? undefined
+            : { scale, rotateX, opacity, transformPerspective: 1000, transformOrigin: 'top center' }
+        }
+      >
+        <Card
+          tone={PASTEL_SEQUENCE[idx % PASTEL_SEQUENCE.length]}
+          tilt
+          index={idx}
+          className='ed-project-card ed-project-card--stacked'
+        >
+          <ProjectCardContent project={project} idx={idx} />
+        </Card>
+      </m.div>
+    </div>
+  )
+}
+
 export default function Projects() {
+  const isMobileTablet = useMediaQuery('(max-width: 1023px)')
+
   return (
     <section className='ed-page' id='projects'>
       <div className='ed-wrap'>
@@ -77,62 +173,27 @@ export default function Projects() {
           description='A collection of my full-stack web applications and backend systems built with React, Python, Django, and MySQL.'
         />
 
-        <div className='ed-projects-grid'>
-          {PROJECTS.map((project, idx) => (
-            <Card
-              key={project.title}
-              tone={PASTEL_SEQUENCE[idx % PASTEL_SEQUENCE.length]}
-              tilt
-              index={idx}
-              className='ed-project-card'
-            >
-              <div className='ed-project-media'>
-                <img
-                  src={project.ss}
-                  alt={project.title}
-                  loading='lazy'
-                  decoding='async'
-                  className='ed-project-img'
-                />
-              </div>
-
-              <div className='ed-project-body'>
-                <span className='ed-project-index'>
-                  Project {String(idx + 1).padStart(2, '0')}
-                </span>
-                <h2 className='ed-project-title'>{project.title}</h2>
-                <p className='ed-project-desc'>{project.desc}</p>
-
-                <div className='ed-project-tags'>
-                  {project.tech.map((tech) => (
-                    <Tag key={tech}>{tech}</Tag>
-                  ))}
-                </div>
-
-                <div className='ed-project-actions'>
-                  <InkButton
-                    label='Code'
-                    href={project.code}
-                    external
-                    size='sm'
-                    icon='right'
-                    ariaLabel={`View source code for ${project.title}`}
-                  />
-                  {project.live && project.live !== '#' && (
-                    <InkButton
-                      label='Live'
-                      href={project.live}
-                      external
-                      size='sm'
-                      icon='up-right'
-                      ariaLabel={`Open live demo for ${project.title}`}
-                    />
-                  )}
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
+        {isMobileTablet ? (
+          <div className='ed-projects-stack'>
+            {PROJECTS.map((project, idx) => (
+              <StackedMobileProjectCard key={project.title} project={project} idx={idx} />
+            ))}
+          </div>
+        ) : (
+          <div className='ed-projects-grid'>
+            {PROJECTS.map((project, idx) => (
+              <Card
+                key={project.title}
+                tone={PASTEL_SEQUENCE[idx % PASTEL_SEQUENCE.length]}
+                tilt
+                index={idx}
+                className='ed-project-card'
+              >
+                <ProjectCardContent project={project} idx={idx} />
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

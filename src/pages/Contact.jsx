@@ -1,9 +1,21 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { MailOpen, RotateCcw } from "lucide-react";
 import emailjs from "@emailjs/browser";
+import { EASE, InkButton, PageHeader, useMediaQuery } from "@/components/editorial/EditorialUI";
 
 import "../CSS/Contact.css";
 import "../index.css";
+
+const QUICK_LINKS = [
+  { img: "/github.png", title: "GitHub", link: "https://github.com/shannu1653" },
+  { img: "/linkedin.png", title: "LinkedIn", link: "https://www.linkedin.com/in/shanmukhapenta/" },
+  { img: "/gmail.png", title: "Email", link: "mailto:pentashanmukha2002@gmail.com" },
+  { img: "/whatsapp.png", title: "WhatsApp", link: "https://wa.me/+918096085857" },
+  { img: "/insta.png", title: "Instagram", link: "https://www.instagram.com/mr.shannu1653/" },
+  { img: "/facebook.png", title: "Facebook", link: "https://www.facebook.com/shanmukhap.penta/" },
+];
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -13,6 +25,9 @@ export default function Contact() {
     message: "",
   });
   const [status, setStatus] = useState("");
+  const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  const isMobileTablet = useMediaQuery("(max-width: 1023px)");
+  const reduceMotion = useReducedMotion();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -60,14 +75,166 @@ export default function Contact() {
       );
   };
 
-  const quickLinks = [
-    { img: "/github.png", title: "GitHub", link: "https://github.com/shannu1653" },
-    { img: "/linkedin.png", title: "LinkedIn", link: "https://www.linkedin.com/in/shanmukhapenta/" },
-    { img: "/gmail.png", title: "Email", link: "mailto:pentashanmukha2002@gmail.com" },
-    { img: "/whatsapp.png", title: "WhatsApp", link: "https://wa.me/+918096085857" },
-    { img: "/insta.png", title: "Instagram", link: "https://www.instagram.com/mr.shannu1653/" },
-    { img: "/facebook.png", title: "Facebook", link: "https://www.facebook.com/shanmukhap.penta/" },
-  ];
+  if (isMobileTablet) {
+    return (
+      <section className="ed-page" id="contact">
+        <div className="ed-wrap">
+          <PageHeader
+            role="Get in Touch"
+            firstWord="Let's"
+            restTitle="Connect"
+            description="Whether it’s a new project, a collaboration, or just to say hi — tap the envelope to open the message sheet."
+          />
+
+          <div className="ed-contact-mobile-wrap">
+            <div className="ed-contact-envelope-stage">
+              <button
+                type="button"
+                className={`ed-contact-envelope${envelopeOpen ? " is-open" : ""}`}
+                aria-expanded={envelopeOpen}
+                aria-controls="mobile-contact-form"
+                aria-label={envelopeOpen ? "Message envelope opened" : "Tap to open contact envelope"}
+                onClick={() => setEnvelopeOpen(true)}
+              >
+                <span aria-hidden className="ed-contact-env-paper" />
+                <span aria-hidden className="ed-contact-env-side ed-contact-env-left" />
+                <span aria-hidden className="ed-contact-env-side ed-contact-env-right" />
+                <span aria-hidden className="ed-contact-env-bottom" />
+
+                <m.span
+                  aria-hidden
+                  className="ed-contact-env-flap"
+                  style={{ transformOrigin: "top center" }}
+                  animate={{
+                    transform: envelopeOpen ? "rotateX(175deg)" : "rotateX(0deg)",
+                  }}
+                  transition={reduceMotion ? { duration: 0.1 } : { duration: 0.65, ease: EASE }}
+                >
+                  <span className="ed-contact-env-flap-shape" />
+                </m.span>
+
+                <m.span
+                  aria-hidden
+                  className="ed-contact-wax-seal"
+                  animate={{
+                    opacity: envelopeOpen ? 0 : 1,
+                    scale: envelopeOpen ? 0.65 : 1,
+                  }}
+                  transition={reduceMotion ? { duration: 0.1 } : { duration: 0.35, ease: EASE }}
+                >
+                  S
+                </m.span>
+
+                {!envelopeOpen && (
+                  <span className="ed-contact-env-prompt">
+                    <MailOpen size={16} aria-hidden="true" />
+                    <span>Tap to open envelope</span>
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <AnimatePresence initial={false}>
+              {envelopeOpen && (
+                <m.div
+                  id="mobile-contact-form"
+                  className="ed-contact-letter-card"
+                  initial={
+                    reduceMotion
+                      ? false
+                      : { opacity: 0, y: 36, rotateX: 14, scale: 0.96, transformPerspective: 1000 }
+                  }
+                  animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+                  exit={
+                    reduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 24, rotateX: 10, scale: 0.96 }
+                  }
+                  transition={reduceMotion ? { duration: 0.15 } : { delay: 0.15, duration: 0.55, ease: EASE }}
+                >
+                  <div className="ed-contact-letter-head">
+                    <span className="ed-contact-letter-eyebrow">New Message · Direct Mail</span>
+                    <button
+                      type="button"
+                      className="ed-contact-reset-btn"
+                      aria-label="Fold envelope"
+                      onClick={() => setEnvelopeOpen(false)}
+                    >
+                      <RotateCcw size={15} aria-hidden="true" />
+                      <span>Fold</span>
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleSubmit} className="ed-contact-form">
+                    <input
+                      type="text"
+                      name="name"
+                      placeholder="Your Name"
+                      value={form.name}
+                      onChange={handleChange}
+                      required
+                    />
+                    <input
+                      type="text"
+                      name="contact"
+                      placeholder="Your Email or Phone"
+                      value={form.contact}
+                      onChange={handleChange}
+                      required
+                    />
+                    <input
+                      type="text"
+                      name="subject"
+                      placeholder="Subject"
+                      value={form.subject}
+                      onChange={handleChange}
+                      required
+                    />
+                    <textarea
+                      name="message"
+                      placeholder="Your Message..."
+                      value={form.message}
+                      onChange={handleChange}
+                      rows="5"
+                      required
+                    />
+
+                    <div className="ed-contact-submit-row">
+                      <InkButton type="submit" label="Send Message" icon="right" />
+                    </div>
+
+                    {status && (
+                      <p className="ed-contact-status" role="status">
+                        {status}
+                      </p>
+                    )}
+                  </form>
+                </m.div>
+              )}
+            </AnimatePresence>
+
+            <div className="ed-contact-links-panel">
+              <span className="ed-contact-links-label">Or reach out directly</span>
+              <div className="ed-contact-social-row">
+                {QUICK_LINKS.map((item) => (
+                  <a
+                    key={item.title}
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.title}
+                    className="ed-contact-social-btn"
+                  >
+                    <img src={item.img} alt={item.title} className="ed-contact-social-img" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="contact-section">
@@ -90,7 +257,7 @@ export default function Contact() {
       </motion.p>
 
       <motion.div className="contact-links">
-        {quickLinks.map((item, i) => (
+        {QUICK_LINKS.map((item, i) => (
           <motion.a
             key={i}
             href={item.link}

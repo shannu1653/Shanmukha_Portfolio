@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { m, useInView, useReducedMotion, useScroll, useSpring } from 'motion/react'
-import { ArrowLeftIcon, ArrowRightIcon, BookOpen, ThumbsDown, ThumbsUp } from 'lucide-react'
-import { EASE, InkButton, PageHeader, PASTEL_SEQUENCE, PASTEL_TONES, TiltCard } from '@/components/editorial/EditorialUI'
+import { ArrowLeftIcon, ArrowRightIcon, BookOpen, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { EASE, InkButton, PageHeader, PASTEL_SEQUENCE, PASTEL_TONES, TiltCard, useMediaQuery } from '@/components/editorial/EditorialUI'
 
 const DEFAULT_POSTS = [
   {
@@ -32,7 +32,9 @@ function BookShelfCard({ post, index, tone, votes, onOpen }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.12 })
   const [revealed, setRevealed] = useState(false)
+  const [coverOpen, setCoverOpen] = useState(false)
   const reduceMotion = useReducedMotion()
+  const isTouchOrTablet = useMediaQuery('(max-width: 1023px), (hover: none), (pointer: coarse)')
   const coverColor = PASTEL_TONES[tone] || PASTEL_TONES.sunrise
   const entryNo = formatEntryNumber(index + 2)
   const postVotes = votes[post.id] || { agree: 0, disagree: 0 }
@@ -50,21 +52,27 @@ function BookShelfCard({ post, index, tone, votes, onOpen }) {
     <m.article
       ref={ref}
       className='ed-book-item'
-      initial={reduceMotion ? false : { opacity: 0, y: 26, rotateX: 10 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 28, rotateX: 14, transformPerspective: 1000 }}
       animate={revealed ? { opacity: 1, y: 0, rotateX: 0 } : undefined}
-      transition={reduceMotion ? { duration: 0 } : { duration: 0.6, delay: Math.min(index * 0.08, 0.3), ease: EASE }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.65, delay: Math.min(index * 0.08, 0.3), ease: EASE }}
     >
-      <button
-        type='button'
-        className='ed-book-trigger'
-        data-cursor='view'
-        onClick={() => onOpen(post.id)}
-        aria-label={`Read ${post.title}`}
-      >
-        {/* Inside paper page revealed as the front cover swings open on desktop hover */}
-        <div className='ed-book-inside' aria-hidden='true'>
+      <div className={`ed-book-stage-wrap${coverOpen ? ' is-open' : ''}`}>
+        {/* Inside paper page revealed when cover swings open (hover on desktop, tap on touch) */}
+        <div className='ed-book-inside'>
           <div className='ed-book-inside-top'>
-            <span className='ed-book-inside-folio'>Entry {entryNo}</span>
+            <div className='ed-book-inside-head'>
+              <span className='ed-book-inside-folio'>Entry {entryNo}</span>
+              {isTouchOrTablet && coverOpen && (
+                <button
+                  type='button'
+                  className='ed-book-close-cover'
+                  aria-label={`Close ${post.title} book cover`}
+                  onClick={() => setCoverOpen(false)}
+                >
+                  <X size={16} aria-hidden='true' />
+                </button>
+              )}
+            </div>
             <h3 className='ed-book-inside-title'>{post.title}</h3>
             <p className='ed-book-inside-summary'>{post.text}</p>
           </div>
@@ -72,19 +80,36 @@ function BookShelfCard({ post, index, tone, votes, onOpen }) {
             <span>
               {postVotes.agree} agree · {postVotes.disagree} disagree
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              Read <ArrowRightIcon size={14} />
-            </span>
+            <button
+              type='button'
+              className='ed-book-read-btn'
+              data-cursor='view'
+              onClick={() => onOpen(post.id)}
+            >
+              <span>Read entry</span>
+              <ArrowRightIcon size={15} aria-hidden='true' />
+            </button>
           </div>
         </div>
 
         {/* 3D pastel front cover */}
-        <div
+        <button
+          type='button'
           className='ed-book-cover'
+          data-cursor='view'
           style={{ backgroundColor: coverColor }}
+          aria-expanded={isTouchOrTablet ? coverOpen : undefined}
+          aria-label={isTouchOrTablet ? `Open book cover: ${post.title}` : `Read ${post.title}`}
+          onClick={() => {
+            if (isTouchOrTablet) {
+              setCoverOpen(true)
+            } else {
+              onOpen(post.id)
+            }
+          }}
         >
           <span className='ed-book-spine' aria-hidden='true' />
-          <div>
+          <div style={{ width: '100%' }}>
             <div className='ed-book-cover-head'>
               <span className='ed-book-folio'>Journal · No. {entryNo}</span>
               <BookOpen size={16} aria-hidden='true' />
@@ -95,14 +120,12 @@ function BookShelfCard({ post, index, tone, votes, onOpen }) {
             <div className='ed-book-cover-rule' aria-hidden='true' />
           </div>
 
-          <p className='ed-book-mobile-excerpt'>{post.text}</p>
-
           <span className='ed-book-cover-hint'>
-            <span>Open entry</span>
+            <span>{isTouchOrTablet ? 'Tap to open cover' : 'Hover to peek · Click to read'}</span>
             <ArrowRightIcon size={14} aria-hidden='true' />
           </span>
-        </div>
-      </button>
+        </button>
+      </div>
     </m.article>
   )
 }
@@ -132,19 +155,21 @@ function PostReader({ post, postIndex, totalPosts, votes, userVote, onVote, onBa
         style={{ scaleX }}
       />
 
-      <div className='ed-reader-wrap' style={{ paddingTop: 'clamp(96px, 12vw, 132px)', paddingBottom: 'clamp(56px, 8vw, 96px)' }}>
+      <div className='ed-reader-wrap' style={{ paddingTop: 'clamp(24px, 5vw, 56px)', paddingBottom: 'clamp(56px, 8vw, 96px)' }}>
         <div className='ed-reader-back'>
-          <InkButton variant='outline' onClick={onBack}>
-            <ArrowLeftIcon size={15} aria-hidden='true' />
-            <span>Back to all posts</span>
-          </InkButton>
+          <button type='button' className='ed-cta' onClick={onBack}>
+            <span className='ed-cta-label'>Back to all posts</span>
+            <span aria-hidden className='ed-cta-mark'>
+              <ArrowLeftIcon className='ed-cta-arrow' strokeWidth={2} />
+            </span>
+          </button>
         </div>
 
         <m.article
           className='ed-reader-sheet'
-          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: EASE }}
+          initial={reduceMotion ? false : { opacity: 0, y: 20, rotateX: 8, transformPerspective: 1000 }}
+          animate={{ opacity: 1, y: 0, rotateX: 0 }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 0.55, ease: EASE }}
         >
           <span className='ed-reader-eyebrow'>
             Journal Entry · No. {formatEntryNumber(postIndex + 1)}
@@ -180,19 +205,22 @@ function PostReader({ post, postIndex, totalPosts, votes, userVote, onVote, onBa
 
         <nav aria-label='Post navigation' className='ed-reader-nav'>
           {prevPost ? (
-            <InkButton variant='outline' onClick={() => onSelectPost(prevPost.id)}>
-              <ArrowLeftIcon size={15} aria-hidden='true' />
-              <span>Previous: {prevPost.title}</span>
-            </InkButton>
+            <InkButton
+              label={`Previous`}
+              size='sm'
+              onClick={() => onSelectPost(prevPost.id)}
+              ariaLabel={`Previous post: ${prevPost.title}`}
+            />
           ) : (
             <span />
           )}
 
           {nextPost && (
-            <InkButton variant='solid' onClick={() => onSelectPost(nextPost.id)}>
-              <span>Next: {nextPost.title}</span>
-              <ArrowRightIcon size={15} aria-hidden='true' />
-            </InkButton>
+            <InkButton
+              label={`Next: ${nextPost.title}`}
+              size='sm'
+              onClick={() => onSelectPost(nextPost.id)}
+            />
           )}
         </nav>
       </div>
@@ -266,15 +294,15 @@ export default function Blog() {
   const latestVotes = votes[latestPost.id] || { agree: 0, disagree: 0 }
 
   return (
-    <main className='ed-page'>
-      <PageHeader
-        role='Journal & Reflections'
-        firstWord='My'
-        restTitle='Blog'
-        intro='Personal notes on AI healthcare systems, minimal interfaces, and the rhythm behind writing clear code.'
-      />
+    <section className='ed-page' id='blog'>
+      <div className='ed-wrap'>
+        <PageHeader
+          role='Journal & Reflections'
+          firstWord='My'
+          restTitle='Blog'
+          description='Personal notes on AI healthcare systems, minimal interfaces, and the rhythm behind writing clear code.'
+        />
 
-      <div className='ed-wrap' style={{ paddingBottom: 'clamp(56px, 8vw, 96px)' }}>
         <h2 className='ed-section-heading'>Latest Entry</h2>
 
         <div className='ed-blog-featured-wrap'>
@@ -335,6 +363,6 @@ export default function Blog() {
           ))}
         </div>
       </div>
-    </main>
+    </section>
   )
 }

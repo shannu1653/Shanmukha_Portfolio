@@ -63,7 +63,7 @@ function EducationTimeline() {
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({
     target: timelineRef,
-    offset: ['start 82%', 'end 68%'],
+    offset: ['start 88%', 'end 82%'],
   })
   const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 })
 

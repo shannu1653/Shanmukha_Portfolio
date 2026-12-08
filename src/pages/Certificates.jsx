@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
+import { InkButton, PageHeader, useMediaQuery } from "@/components/editorial/EditorialUI";
+import Coverflow3D from "@/components/editorial/Coverflow3D";
 import "../CSS/Certificates.css";
 
-
-// ✅ Certificates data (added URLs for View button)
 const CERTS = {
   tech: [
     {
@@ -41,8 +42,6 @@ const CERTS = {
       img: "/certs/vcube-aiml.jpg",
       link: "/certs/vcube-aiml.jpg",
     },
-    
-    
   ],
   other: [
     {
@@ -73,25 +72,158 @@ const CERTS = {
       img: "/certs/salesforce-internship.jpg",
       link: "/certs/salesforce-internship.jpg",
     },
-    
-    
   ],
 };
-
 
 export default function Certificates() {
   const [tab, setTab] = useState("tech");
   const [selectedCert, setSelectedCert] = useState(null);
+  const isMobileTablet = useMediaQuery("(max-width: 1023px)");
+
+  useEffect(() => {
+    if (!selectedCert) return;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setSelectedCert(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedCert]);
+
+  const modal = (
+    <AnimatePresence>
+      {selectedCert && (
+        <motion.div
+          className="modal ed-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedCert.title}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: "rgba(0,0,0,0.85)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 1000,
+            padding: 16,
+          }}
+          onClick={() => setSelectedCert(null)}
+        >
+          <button
+            type="button"
+            className="ed-lightbox-close"
+            aria-label="Close certificate preview"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedCert(null);
+            }}
+          >
+            <X size={24} />
+          </button>
+          <motion.img
+            src={selectedCert.img}
+            alt={selectedCert.title}
+            initial={{ scale: 0.88 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 0.88 }}
+            style={{
+              maxWidth: "92%",
+              maxHeight: "82%",
+              borderRadius: 10,
+              boxShadow: "0 0 25px rgba(255,255,255,0.2)",
+              objectFit: "contain",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
+  if (isMobileTablet) {
+    return (
+      <section className="ed-page" id="certificates">
+        <div className="ed-wrap">
+          <PageHeader
+            role="Credentials"
+            firstWord="My"
+            restTitle="Certificates"
+            description="Explore my certifications across technical hackathons, internships, analytics, and leadership."
+          />
+
+          <div className="ed-tabs" role="tablist" aria-label="Certificate categories">
+            {["tech", "other"].map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={`ed-tab${tab === t ? " is-active" : ""}`}
+              >
+                {t === "tech" ? "Tech" : "Others"}
+              </button>
+            ))}
+          </div>
+
+          <Coverflow3D
+            items={CERTS[tab]}
+            getKey={(cert) => `${tab}-${cert.title}`}
+            ariaLabel={`${tab} certificates coverflow`}
+            onActivateCenter={(cert) => setSelectedCert(cert)}
+            renderSlide={(cert, idx, isCenter) => (
+              <div className="ed-cf-card">
+                <div className="ed-cf-media">
+                  <img
+                    src={cert.img}
+                    alt={cert.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="ed-cf-img"
+                  />
+                </div>
+                <div className="ed-cf-body">
+                  <span className="ed-cf-index">
+                    {tLabel(tab)} · {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="ed-cf-title">{cert.title}</h2>
+                  <p className="ed-cf-caption">
+                    {cert.org} · {cert.date}
+                  </p>
+                  {isCenter && (
+                    <div className="ed-cf-actions">
+                      <InkButton
+                        label="View Certificate"
+                        size="sm"
+                        icon="up-right"
+                        onClick={() => setSelectedCert(cert)}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          />
+        </div>
+        {modal}
+      </section>
+    );
+  }
 
   return (
     <section className="container" style={{ padding: "40px 0" }}>
       <div className="card" style={{ background: "#111", borderRadius: 12, padding: 24 }}>
         <h2 style={{ fontSize: "1.8rem", color: "#fff", marginBottom: 4 }}>Certificates 🏅</h2>
         <p className="lead" style={{ color: "#aaa" }}>
-          Explore my certifications — technical & others.
+          Explore my certifications — technical &amp; others.
         </p>
 
-        {/* Tabs */}
         <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
           {["tech", "other"].map((t) => (
             <button
@@ -114,7 +246,6 @@ export default function Certificates() {
           ))}
         </div>
 
-        {/* Certificates Grid */}
         <div
           className="certs-grid"
           style={{
@@ -182,45 +313,11 @@ export default function Certificates() {
         </div>
       </div>
 
-      {/* Modal Preview */}
-      <AnimatePresence>
-        {selectedCert && (
-          <motion.div
-            className="modal"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              background: "rgba(0,0,0,0.8)",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              zIndex: 1000,
-            }}
-            onClick={() => setSelectedCert(null)}
-          >
-            <motion.img
-              src={selectedCert.img}
-              alt={selectedCert.title}
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
-              style={{
-                maxWidth: "90%",
-                maxHeight: "85%",
-                borderRadius: 10,
-                boxShadow: "0 0 25px rgba(255,255,255,0.2)",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {modal}
     </section>
   );
+}
+
+function tLabel(tab) {
+  return tab === "tech" ? "Tech" : "Others";
 }

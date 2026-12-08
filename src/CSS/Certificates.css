@@ -107,14 +107,9 @@
   z-index: 1000;
 }
 
-.modal img {
+.certs-modal img {
   max-width: 90%;
   max-height: 85%;
   border-radius: 10px;
   box-shadow: 0 0 25px rgba(255,255,255,0.2);
-}
-@media (max-width:768px){
-  main{
-    padding-top:0px !important;
-  }
 }

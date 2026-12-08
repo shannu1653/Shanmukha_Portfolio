@@ -14,8 +14,8 @@
  */
 
 import { createContext, Fragment, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'react'
-import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps, TouchEvent as ReactTouchEvent } from 'react'
+import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, MenuIcon, XIcon } from 'lucide-react'
 
@@ -189,6 +189,7 @@ const DEFAULT_SPLASH: EliasSplash = {
 // When the cursor effects run: a mouse or trackpad, and the wide composition where the layers line up exactly
 const MEDIA = {
   finePointer: '(hover: hover) and (pointer: fine)',
+  coarsePointer: '(pointer: coarse)',
   composition: '(min-width: 1024px) and (min-aspect-ratio: 5/4)',
   reducedMotion: '(prefers-reduced-motion: reduce)'
 }
@@ -1268,9 +1269,12 @@ const FeaturedBook = () => {
   const [open, setOpen] = useState(false)
   const [cycled, setCycled] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const [swipeDir, setSwipeDir] = useState(1)
 
   const swapRef = useRef< number | null >(null)
   const shownRef = useRef< { index: number; ms: number } | null >(null)
+  const swipeTouchRef = useRef<{ x: number; y: number } | null>(null)
+  const didSwipeRef = useRef(false)
 
   const reduceMotion = useReduce()
   const started = useIntroStarted()
@@ -1344,8 +1348,43 @@ const FeaturedBook = () => {
     }
   }, [])
 
+  const stepBook = (dir: 1 | -1) => {
+    setSwipeDir(dir)
+    if (open) {
+      closeBook()
+      if (reduceMotion) springOpen.jump(0)
+    }
+    setCycled(true)
+    setIndex(current => (current + dir + BOOKS.length) % BOOKS.length)
+  }
+
+  const handleTouchStart = (event: ReactTouchEvent<HTMLButtonElement>) => {
+    const touch = event.touches[0]
+    if (!touch) return
+    didSwipeRef.current = false
+    swipeTouchRef.current = { x: touch.clientX, y: touch.clientY }
+  }
+
+  const handleTouchEnd = (event: ReactTouchEvent<HTMLButtonElement>) => {
+    const start = swipeTouchRef.current
+    const touch = event.changedTouches[0]
+    swipeTouchRef.current = null
+    if (!start || !touch) return
+    const dx = touch.clientX - start.x
+    const dy = touch.clientY - start.y
+    if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      didSwipeRef.current = true
+      stepBook(dx < 0 ? 1 : -1)
+    }
+  }
+
   const handleClick = () => {
+    if (didSwipeRef.current) {
+      didSwipeRef.current = false
+      return
+    }
     peek.set(0)
+    setSwipeDir(1)
 
     if (!open) {
       setOpen(true)
@@ -1423,24 +1462,37 @@ const FeaturedBook = () => {
         aria-expanded={open}
         aria-label={`${open ? BOOK_CARD.close : BOOK_CARD.open} ${book.title}`}
         className='ea-book-frame block w-full overflow-hidden'
+        style={{ touchAction: 'pan-y' }}
         initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
         animate={started ? { clipPath: 'inset(0% 0% 0% 0%)' } : undefined}
         transition={reveal(reduceMotion, delays.book, 1.05)}
         onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault()
+            stepBook(1)
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault()
+            stepBook(-1)
+          }
+        }}
         onClick={handleClick}
       >
         <span aria-hidden className='ea-book-stage'>
           <m.span className='ea-book-shadow' style={{ scaleX: shadowScale }} />
 
-          <AnimatePresence initial={false}>
+          <AnimatePresence initial={false} custom={swipeDir}>
             <m.span
               key={index}
+              custom={swipeDir}
               className='ea-book-slot'
-              initial={{ transform: 'translateX(100%)' }}
+              initial={{ transform: `translateX(${swipeDir * 100}%)` }}
               animate={{ transform: 'translateX(0%)' }}
-              exit={{ transform: 'translateX(-100%)' }}
+              exit={{ transform: `translateX(${swipeDir * -100}%)` }}
               transition={reduceMotion ? { duration: 0 } : { duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
             >
               <m.span
@@ -1583,9 +1635,19 @@ const HeroSection = ({ hideNav = false, hideCursor = false }: { hideNav?: boolea
 
   const reduceMotion = useReduce()
   const finePointer = useMediaQuery(MEDIA.finePointer)
+  const coarsePointer = useMediaQuery(MEDIA.coarsePointer)
   const composition = useMediaQuery(MEDIA.composition)
   const mediaReduced = useMediaQuery(MEDIA.reducedMotion)
   const prefersReduced = REDUCED ?? mediaReduced
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+  const firstScrollY = useTransform(scrollYProgress, [0, 1], [0, -28])
+  const lastScrollY = useTransform(scrollYProgress, [0, 1], [0, -14])
+  const portraitScrollY = useTransform(scrollYProgress, [0, 1], [0, 12])
+  const mobileDepthActive = !composition && !reduceMotion
+
   const pointerX = useMotionValue(0)
   const pointerY = useMotionValue(0)
   const depthX = useSpring(pointerX, DEPTH_SPRING)
@@ -1607,10 +1669,10 @@ const HeroSection = ({ hideNav = false, hideCursor = false }: { hideNav?: boolea
   const spotRadiusVar = useMotionTemplate`${spotRadius}px`
 
   const { delays, spotlight } = MOTION
-  const depthActive = finePointer && !reduceMotion
+  const depthActive = finePointer && !coarsePointer && !reduceMotion
   const spotActive = depthActive && composition && spotReady
   const started = opened || prefersReduced
-  const cursorActive = !hideCursor && finePointer && !prefersReduced
+  const cursorActive = !hideCursor && finePointer && !coarsePointer && !prefersReduced
 
   const spotStyle = { '--ea-spot-x': spotXVar, '--ea-spot-y': spotYVar, '--ea-spot-r': spotRadiusVar } as MotionStyle
 
@@ -1715,10 +1777,10 @@ const HeroSection = ({ hideNav = false, hideCursor = false }: { hideNav?: boolea
                 <h1 className='ea-name font-ea-display font-black uppercase'>
                   <span className='sr-only'>{`${NAME.first} ${NAME.last}`}</span>
 
-                  <m.span className='ea-name-first text-ea-accent' style={{ x: firstX, y: firstY }}>
+                  <m.span className='ea-name-first text-ea-accent' style={{ x: firstX, y: mobileDepthActive ? firstScrollY : firstY }}>
                     <MaskedWord text={NAME.first} delay={delays.first} from='below' />
                   </m.span>
-                  <m.span className='ea-name-last text-ea-ink' style={{ x: lastX, y: lastY }}>
+                  <m.span className='ea-name-last text-ea-ink' style={{ x: lastX, y: mobileDepthActive ? lastScrollY : lastY }}>
                     <MaskedWord text={NAME.last} delay={delays.last} from='above' reverse />
                   </m.span>
                 </h1>
@@ -1747,7 +1809,7 @@ const HeroSection = ({ hideNav = false, hideCursor = false }: { hideNav?: boolea
                     fetchPriority='high'
                     decoding='async'
                     className='ea-portrait origin-bottom'
-                    style={{ x: portraitX }}
+                    style={mobileDepthActive ? { x: portraitX, y: portraitScrollY } : { x: portraitX }}
                     initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.06 }}
                     animate={started ? { clipPath: 'inset(0% 0% 0% 0%)', scale: 1 } : undefined}
                     transition={reveal(reduceMotion, delays.portrait, 1.3)}
@@ -2368,8 +2430,8 @@ const BLOCK_CSS = `/* Scoped reset with zero specificity so component classes ov
 }
 
 .ea-intro-description {
-  max-width: 280px;
-  font-size: 15px;
+  max-width: 34ch;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -2970,6 +3032,21 @@ const BLOCK_CSS = `/* Scoped reset with zero specificity so component classes ov
     justify-content: center;
     min-width: 44px;
     min-height: 44px;
+  }
+
+  .ea-socials a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .ea-intro-roles {
+    font-size: 12px;
+  }
+
+  .ea-letter-eyebrow,
+  .ea-letter-meta {
+    font-size: 12px;
   }
 }
 

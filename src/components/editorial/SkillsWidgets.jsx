@@ -25,7 +25,8 @@ export const SKILLS = [
 export function SkillBubblesSection() {
   const stageRef = useRef(null)
   const reduceMotion = useReducedMotion()
-  const isMobile = useMediaQuery('(max-width: 768px)')
+  const isSmallViewport = useMediaQuery('(max-width: 1023px)')
+  const isPhone = useMediaQuery('(max-width: 639px)')
   const [selectedSkill, setSelectedSkill] = useState(null)
 
   useEffect(() => {
@@ -40,9 +41,11 @@ export function SkillBubblesSection() {
 
       const circles = Array.from(stage.querySelectorAll('.skill-circle'))
       const rect = stage.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+
       const placed = []
-      const margin = 8
-      const gap = isMobile ? 12 : 34
+      const defaultSize = isPhone ? 60 : isSmallViewport ? 78 : 106
+      const gap = isPhone ? 10 : isSmallViewport ? 18 : 34
 
       const isOverlapping = (x, y, size) =>
         placed.some((p) => {
@@ -52,33 +55,38 @@ export function SkillBubblesSection() {
         })
 
       circles.forEach((circle) => {
-        const size = circle.offsetWidth || (isMobile ? 64 : 106)
-        const maxX = Math.max(margin, rect.width - size - margin)
-        const maxY = Math.max(margin, rect.height - size - margin)
-        let x = margin
-        let y = margin
+        const size = circle.offsetWidth || defaultSize
+        const safeMargin = Math.ceil(size * 0.08 + 8)
+        const minX = safeMargin
+        const minY = safeMargin
+        const maxX = Math.max(minX, rect.width - size - safeMargin)
+        const maxY = Math.max(minY, rect.height - size - safeMargin)
+        let x = minX
+        let y = minY
         let tries = 0
 
         do {
-          x = margin + Math.random() * Math.max(0, maxX - margin)
-          y = margin + Math.random() * Math.max(0, maxY - margin)
+          x = minX + Math.random() * Math.max(0, maxX - minX)
+          y = minY + Math.random() * Math.max(0, maxY - minY)
           tries++
-        } while (isOverlapping(x, y, size) && tries < 150)
+        } while (isOverlapping(x, y, size) && tries < 160)
 
+        x = Math.max(minX, Math.min(maxX, x))
+        y = Math.max(minY, Math.min(maxY, y))
         placed.push({ x, y, size })
         circle.style.left = `${x}px`
         circle.style.top = `${y}px`
 
         if (reduceMotion) return
 
-        const maxShift = isMobile ? 15 : 50
-        const rawDx = (Math.random() - 0.5) * (isMobile ? 30 : 100)
-        const rawDy = (Math.random() - 0.5) * (isMobile ? 30 : 100)
-        const dx = Math.max(margin - x, Math.min(maxX - x, Math.max(-maxShift, Math.min(maxShift, rawDx))))
-        const dy = Math.max(margin - y, Math.min(maxY - y, Math.max(-maxShift, Math.min(maxShift, rawDy))))
+        const maxShift = isPhone ? 12 : isSmallViewport ? 22 : 50
+        const rawDx = (Math.random() - 0.5) * maxShift * 2
+        const rawDy = (Math.random() - 0.5) * maxShift * 2
+        const dx = Math.max(minX - x, Math.min(maxX - x, Math.max(-maxShift, Math.min(maxShift, rawDx))))
+        const dy = Math.max(minY - y, Math.min(maxY - y, Math.max(-maxShift, Math.min(maxShift, rawDy))))
 
         const anim = circle.animate(
-          [{ transform: 'translate(0, 0)' }, { transform: `translate(${dx}px, ${dy}px)` }],
+          [{ transform: 'translate3d(0, 0, 0)' }, { transform: `translate3d(${dx}px, ${dy}px, 0)` }],
           {
             duration: 5000 + Math.random() * 2000,
             direction: 'alternate',
@@ -91,13 +99,17 @@ export function SkillBubblesSection() {
     }
 
     layoutBubbles()
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => layoutBubbles()) : null
+    resizeObserver?.observe(stage)
     window.addEventListener('resize', layoutBubbles)
 
     return () => {
+      resizeObserver?.disconnect()
       window.removeEventListener('resize', layoutBubbles)
       animations.forEach((anim) => anim.cancel())
     }
-  }, [isMobile, reduceMotion])
+  }, [isPhone, isSmallViewport, reduceMotion])
 
   return (
     <div className='ed-skills-bubbles-section'>
@@ -119,9 +131,9 @@ export function SkillBubblesSection() {
               aria-pressed={isSelected}
               onClick={() => setSelectedSkill((prev) => (prev === s.name ? null : s.name))}
               initial={reduceMotion ? false : { opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: isSelected ? 1.12 : 1 }}
+              animate={{ opacity: 1, scale: isSelected ? (isSmallViewport ? 1.08 : 1.12) : 1 }}
               transition={reduceMotion ? { duration: 0 } : { delay: i * 0.04, duration: 0.45, ease: EASE }}
-              whileHover={!isMobile && !reduceMotion ? { scale: 1.22 } : undefined}
+              whileHover={!isSmallViewport && !reduceMotion ? { scale: 1.22 } : undefined}
               style={{
                 backgroundColor: PASTEL_TONES[tone],
               }}

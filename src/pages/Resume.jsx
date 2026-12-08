@@ -13,7 +13,7 @@ import {
   Phone,
   XIcon,
 } from 'lucide-react'
-import { EASE, InkButton, PageHeader, PASTEL_SEQUENCE, TiltCard } from '@/components/editorial/EditorialUI'
+import { EASE, InkButton, PageHeader, PASTEL_SEQUENCE, TiltCard, useMediaQuery } from '@/components/editorial/EditorialUI'
 
 const RESUME_TIMELINE = [
   {
@@ -172,7 +172,9 @@ function ResumeTimeline() {
 
 export default function Resume() {
   const [pdfOpen, setPdfOpen] = useState(false)
+  const [flippedSkill, setFlippedSkill] = useState(null)
   const reduceMotion = useReducedMotion()
+  const isMobileTablet = useMediaQuery('(max-width: 1023px)')
 
   useEffect(() => {
     if (!pdfOpen) return
@@ -203,7 +205,18 @@ export default function Resume() {
 
         <div className='ed-resume-top'>
           {/* Left: 3D Stacked Paper Resume */}
-          <div className='ed-resume-stack'>
+          <m.div
+            className='ed-resume-stack'
+            initial={
+              reduceMotion
+                ? false
+                : isMobileTablet
+                  ? { opacity: 0, rotateY: -22, rotateX: 14, y: 24, transformPerspective: 1100 }
+                  : false
+            }
+            animate={isMobileTablet ? { opacity: 1, rotateY: 0, rotateX: 0, y: 0 } : undefined}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.78, ease: EASE }}
+          >
             <span aria-hidden className='ed-resume-backsheet ed-resume-backsheet--1' />
             <span aria-hidden className='ed-resume-backsheet ed-resume-backsheet--2' />
 
@@ -250,7 +263,7 @@ export default function Resume() {
                 </span>
               </TiltCard>
             </button>
-          </div>
+          </m.div>
 
           {/* Right: Sticky Action Panel */}
           <aside className='ed-resume-sidebar'>
@@ -315,23 +328,49 @@ export default function Resume() {
         <div className='ed-resume-skills-section'>
           <h2 className='ed-section-heading'>Core Skills</h2>
           <div className='ed-flip-pills'>
-            {RESUME_SKILLS.map((skill) => (
-              <span key={skill} className='ed-flip-pill'>
-                <span className='ed-flip-pill-inner'>
-                  <span className='ed-flip-pill-face ed-flip-pill-front'>
-                    <span aria-hidden className='ed-skill-pill-dot' />
-                    <span>{skill}</span>
+            {RESUME_SKILLS.map((skill) => {
+              const isFlipped = flippedSkill === skill
+              return (
+                <button
+                  type='button'
+                  key={skill}
+                  className={`ed-flip-pill${isFlipped ? ' is-flipped' : ''}`}
+                  aria-pressed={isFlipped}
+                  onClick={() => setFlippedSkill((prev) => (prev === skill ? null : skill))}
+                >
+                  <span className='ed-flip-pill-inner'>
+                    <span className='ed-flip-pill-face ed-flip-pill-front'>
+                      <span aria-hidden className='ed-skill-pill-dot' />
+                      <span>{skill}</span>
+                    </span>
+                    <span aria-hidden className='ed-flip-pill-face ed-flip-pill-back'>
+                      <span className='ed-skill-pill-dot' />
+                      <span>{skill}</span>
+                    </span>
                   </span>
-                  <span aria-hidden className='ed-flip-pill-face ed-flip-pill-back'>
-                    <span className='ed-skill-pill-dot' />
-                    <span>{skill}</span>
-                  </span>
-                </span>
-              </span>
-            ))}
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>
+
+      {isMobileTablet && (
+        <div className='ed-resume-sticky-bar'>
+          <InkButton
+            label='Download Resume'
+            href='/resume.pdf'
+            download='Shanmukha_Penta_Resume.pdf'
+            icon='right'
+          />
+          <InkButton
+            label='View PDF'
+            size='sm'
+            onClick={() => setPdfOpen(true)}
+            icon='up-right'
+          />
+        </div>
+      )}
 
       <AnimatePresence>
         {pdfOpen && (

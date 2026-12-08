@@ -21,6 +21,7 @@ export const PASTEL_SEQUENCE: CardTone[] = ['sunrise', 'lamp', 'path', 'days']
 
 const MEDIA = {
   finePointer: '(hover: hover) and (pointer: fine)',
+  coarsePointer: '(pointer: coarse)',
 }
 
 export function useMediaQuery(query: string) {
@@ -299,11 +300,15 @@ export function TiltCard({
 }: CardProps) {
   const reduceMotion = useReducedMotion()
   const finePointer = useMediaQuery(MEDIA.finePointer)
-  const tiltEnabled = tilt && finePointer && !reduceMotion
+  const coarsePointer = useMediaQuery(MEDIA.coarsePointer)
+  const desktopTilt = tilt && finePointer && !coarsePointer && !reduceMotion
+  const touchTilt = tilt && (!finePointer || coarsePointer) && !reduceMotion
+  const tiltEnabled = desktopTilt || touchTilt
   const cardRef = useRef<HTMLDivElement>(null)
   const inView = useInView(cardRef, { once: true, amount: 0.08 })
   const [fallbackShown, setFallbackShown] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const [pressed, setPressed] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setFallbackShown(true), 900)
@@ -322,23 +327,35 @@ export function TiltCard({
   const shineY = useSpring(sy, TILT_SPRING)
   const shineBg = useMotionTemplate`radial-gradient(320px circle at ${shineX}% ${shineY}%, rgba(255, 255, 255, 0.42), transparent 68%)`
 
-  const handleMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!tiltEnabled) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    const nx = (event.clientX - rect.left) / rect.width
-    const ny = (event.clientY - rect.top) / rect.height
-    ry.set((nx * 2 - 1) * 5.5)
-    rx.set(-(ny * 2 - 1) * 5.5)
+  const applyTiltPoint = (clientX: number, clientY: number, el: HTMLDivElement, maxDeg: number) => {
+    const rect = el.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const nx = (clientX - rect.left) / rect.width
+    const ny = (clientY - rect.top) / rect.height
+    ry.set((nx * 2 - 1) * maxDeg)
+    rx.set(-(ny * 2 - 1) * maxDeg)
     sx.set(nx * 100)
     sy.set(ny * 100)
   }
 
-  const handleEnter = () => {
-    if (tiltEnabled) setHovered(true)
+  const handleMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!desktopTilt) return
+    applyTiltPoint(event.clientX, event.clientY, event.currentTarget, 5.5)
   }
 
-  const handleLeave = () => {
+  const handleEnter = () => {
+    if (desktopTilt) setHovered(true)
+  }
+
+  const handleDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!touchTilt) return
+    setPressed(true)
+    applyTiltPoint(event.clientX, event.clientY, event.currentTarget, 7.5)
+  }
+
+  const handleRelease = () => {
     setHovered(false)
+    setPressed(false)
     rx.set(0)
     ry.set(0)
     sx.set(50)
@@ -357,17 +374,29 @@ export function TiltCard({
         ...(tiltEnabled ? { rotateX, rotateY, transformPerspective: 950 } : {}),
         ...style,
       }}
-      initial={reduceMotion ? false : { opacity: 0, y: 24, rotateX: 8, transformPerspective: 950 }}
-      animate={visible ? { opacity: 1, y: 0, rotateX: 0 } : undefined}
-      whileHover={lift && finePointer && !reduceMotion ? { y: -5 } : undefined}
-      whileTap={!finePointer && !reduceMotion && (interactive || onClick) ? { scale: 0.985 } : undefined}
+      initial={
+        reduceMotion
+          ? false
+          : {
+              opacity: 0,
+              y: 26,
+              rotateX: finePointer && !coarsePointer ? 8 : 15,
+              transformPerspective: 950,
+            }
+      }
+      animate={visible ? { opacity: 1, y: 0, rotateX: 0, scale: pressed ? 0.985 : 1 } : undefined}
+      whileHover={lift && desktopTilt ? { y: -5 } : undefined}
+      whileTap={!finePointer && !reduceMotion && (interactive || onClick) ? { scale: 0.98 } : undefined}
       transition={reduceMotion ? { duration: 0 } : { delay: Math.min(index, 5) * 0.06, duration: 0.7, ease: EASE }}
-      onPointerMove={tiltEnabled ? handleMove : undefined}
-      onPointerEnter={tiltEnabled ? handleEnter : undefined}
-      onPointerLeave={tiltEnabled ? handleLeave : undefined}
+      onPointerMove={desktopTilt ? handleMove : undefined}
+      onPointerEnter={desktopTilt ? handleEnter : undefined}
+      onPointerDown={touchTilt ? handleDown : undefined}
+      onPointerUp={handleRelease}
+      onPointerCancel={handleRelease}
+      onPointerLeave={handleRelease}
       onClick={onClick}
     >
-      {tiltEnabled && (
+      {desktopTilt && (
         <m.span
           aria-hidden
           className='ed-card-shine'
@@ -457,7 +486,8 @@ function cursorModeFor(target: EventTarget | null): CursorMode {
 export function CustomCursor() {
   const reduceMotion = useReducedMotion()
   const finePointer = useMediaQuery(MEDIA.finePointer)
-  const active = finePointer && !reduceMotion
+  const coarsePointer = useMediaQuery(MEDIA.coarsePointer)
+  const active = finePointer && !coarsePointer && !reduceMotion
 
   const [mode, setMode] = useState<CursorMode>('dot')
   const modeRef = useRef<CursorMode>('dot')

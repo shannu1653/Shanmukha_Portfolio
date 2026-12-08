@@ -38,6 +38,8 @@ declare module 'lucide-react' {
   export const Send: ComponentType<LucideProps>
   export const ThumbsUp: ComponentType<LucideProps>
   export const ThumbsDown: ComponentType<LucideProps>
+  export const MailOpen: ComponentType<LucideProps>
+  export const RotateCcw: ComponentType<LucideProps>
   const icons: Record<string, ComponentType<LucideProps>>
   export default icons
 }
