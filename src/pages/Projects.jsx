@@ -1,196 +1,139 @@
 import React from 'react'
-import { motion } from 'framer-motion'
-import { Github, ExternalLink } from 'lucide-react'
-import "../CSS/projects.css";
-
-
-
+import {
+  Card,
+  InkButton,
+  PageHeader,
+  PASTEL_SEQUENCE,
+  Tag,
+} from '@/components/editorial/EditorialUI'
 
 const PROJECTS = [
   {
-    title: '🧑‍💻 Personal Portfolio',
-    desc: 'Modern responsive developer portfolio with gallery, certificates, resume and premium UI animations.',
+    title: 'Personal Portfolio',
+    desc: 'Modern responsive developer portfolio with gallery, certificates, resume and UI animations.',
     ss: '/gallery/portfolio.png',
     tech: ['React', 'Vite', 'CSS', 'Framer Motion'],
     live: 'https://shanmukha-portfolio-three.vercel.app',
-    code: 'https://github.com/shannu1653/Shanmukha_Portfolio'
+    code: 'https://github.com/shannu1653/Shanmukha_Portfolio',
   },
   {
-    title: '🎓 MCA Study Hub',
+    title: 'MCA Study Hub',
     desc: 'Full-stack academic platform for MCA students to upload, download notes & previous year papers with JWT auth and admin panel.',
     ss: '/gallery/mcastudyhub.png',
     tech: ['React', 'Django REST', 'MySQL', 'JWT'],
     live: 'https://mca-study-hub.vercel.app',
-    code: 'https://github.com/shannu1653/mca-study-hub.git'
+    code: 'https://github.com/shannu1653/mca-study-hub.git',
   },
   {
-    title: '⚡ Smart EV Station Locator',
+    title: 'Smart EV Station Locator',
     desc: 'Python full-stack application to locate nearby EV charging stations with admin dashboard.',
     ss: '/gallery/smartev.png',
     tech: ['JavaScript', 'Django REST', 'MySQL', 'JWT'],
     live: 'https://tharun123-dev.github.io/EVStationLocatorr/frontend/index.html',
-    code: 'https://github.com/shannu1653/EVStationLocator.git'
+    code: 'https://github.com/shannu1653/EVStationLocator.git',
   },
   {
-    title: '🍽 Smart Canteen Menu',
+    title: 'Smart Canteen Menu',
     desc: 'Food ordering and management system for colleges with admin control and student dashboard.',
     ss: '/gallery/smartcanteen.jpeg',
     tech: ['Python', 'Django', 'HTML', 'CSS'],
     live: 'https://smart-menu-canteen.onrender.com/',
-    code: 'https://github.com/shannu1653/smart_menu_canteen.git'
+    code: 'https://github.com/shannu1653/smart_menu_canteen.git',
   },
   {
-    title: '🎫 Event Handler',
+    title: 'Event Handler',
     desc: 'Event booking platform with auth, wishlist, filters, CRUD events and localStorage powered flow.',
     ss: '/gallery/eventhandler.png',
     tech: ['JavaScript', 'HTML', 'CSS', 'Bootstrap'],
     live: 'https://shannu1653.github.io/Event_Handling',
-    code: 'https://github.com/shannu1653/Event_Handling.git'
+    code: 'https://github.com/shannu1653/Event_Handling.git',
   },
   {
-    title: '🚦 Traffic Management System',
+    title: 'Traffic Management System',
     desc: 'Role-based dashboard system for admins, officers and users with charts, analytics and JWT auth.',
     ss: '/gallery/traffic.png',
     tech: ['React', 'Django', 'MySQL'],
     live: '#',
-    code: 'https://github.com/shannu1653/traffic-management-system-backend.git'
+    code: 'https://github.com/shannu1653/traffic-management-system-backend.git',
   },
   {
-    title: '📊 FoodMart',
+    title: 'FoodMart',
     desc: 'CSV profiling tool for data analysis and visualization.',
     ss: '/gallery/foodmart.png',
     tech: ['HTML', 'CSS', 'Bootstrap'],
     live: 'https://shannu1653.github.io/Farm2Home/',
-    code: 'https://github.com/shannu1653/Farm2Home.git'
-  }
-];
-
-
+    code: 'https://github.com/shannu1653/Farm2Home.git',
+  },
+]
 
 export default function Projects() {
   return (
-    <motion.section
-      className="projects-container"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      id="projects"
-    >
-      <div className="card">
-        <motion.h2
-          className="text-4xl font-semibold text-cyan-400 mb-2"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.1 }}
-        >
-          🚀 Projects
-        </motion.h2>
-        <p className="text-gray-400 mb-10">
-          A collection of my major works — blending research, AI innovation.
-        </p>
+    <section className='ed-page' id='projects'>
+      <div className='ed-wrap'>
+        <PageHeader
+          role='Selected Work'
+          firstWord='Featured'
+          restTitle='Projects'
+          description='A collection of my full-stack web applications and backend systems built with React, Python, Django, and MySQL.'
+        />
 
-        <div className="projects-grid">
-          {PROJECTS.map((p, idx) => (
-            <motion.div
-              key={idx}
-              className="project-card"
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.4, delay: idx * 0.15 }}
-              whileHover={{ scale: 1.03 }}
-              viewport={{ once: true }}
-              style={{
-                background: 'linear-gradient(145deg, rgba(20,20,20,0.9), rgba(10,10,10,0.9))',
-                border: '1px solid rgba(0,255,255,0.1)',
-                borderRadius: 16,
-                padding: 16,
-                overflow: 'hidden',
-                boxShadow: '0 0 20px rgba(0,255,255,0.08)'
-              }}
+        <div className='ed-projects-grid'>
+          {PROJECTS.map((project, idx) => (
+            <Card
+              key={project.title}
+              tone={PASTEL_SEQUENCE[idx % PASTEL_SEQUENCE.length]}
+              tilt
+              index={idx}
+              className='ed-project-card'
             >
-              <motion.div className="ss" whileHover={{ scale: 1.05 }} style={{ borderRadius: 12, overflow: 'hidden' }}>
+              <div className='ed-project-media'>
                 <img
-                  src={p.ss}
-                  alt={p.title}
-                  style={{
-                    width: '100%',
-                    height: '200px',
-                    objectFit: 'cover',
-                    borderRadius: 12
-                  }}
+                  src={project.ss}
+                  alt={project.title}
+                  loading='lazy'
+                  decoding='async'
+                  className='ed-project-img'
                 />
-              </motion.div>
+              </div>
 
-              <div style={{ marginTop: 12 }}>
-                <h3 style={{ fontSize: 18, color: '#0ea5e9', marginBottom: 6 }}>{p.title}</h3>
-                <p style={{ fontSize: 14, color: '#bbb', marginBottom: 8, lineHeight: 1.6 }}>{p.desc}</p>
+              <div className='ed-project-body'>
+                <span className='ed-project-index'>
+                  Project {String(idx + 1).padStart(2, '0')}
+                </span>
+                <h2 className='ed-project-title'>{project.title}</h2>
+                <p className='ed-project-desc'>{project.desc}</p>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-                  {p.tech.map((t) => (
-                    <span
-                      key={t}
-                      style={{
-                        background: 'rgba(0,255,255,0.05)',
-                        border: '1px solid rgba(0,255,255,0.1)',
-                        padding: '3px 8px',
-                        borderRadius: 6,
-                        fontSize: 12,
-                        color: '#aaf'
-                      }}
-                    >
-                      {t}
-                    </span>
+                <div className='ed-project-tags'>
+                  {project.tech.map((tech) => (
+                    <Tag key={tech}>{tech}</Tag>
                   ))}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                  <motion.a
-                    href={p.code}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn"
-                    whileHover={{ scale: 1.08 }}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      background: 'rgba(255,255,255,0.05)',
-                      color: '#0ea5e9',
-                      padding: '6px 12px',
-                      borderRadius: 8,
-                      fontSize: 13,
-                      border: '1px solid rgba(0,255,255,0.1)',
-                      textDecoration: 'none'
-                    }}
-                  >
-                    <Github size={14} /> Code
-                  </motion.a>
-                  <motion.a
-                    href={p.live}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn"
-                    whileHover={{ scale: 1.08 }}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      background: 'linear-gradient(90deg, #06b6d4, #0891b2)',
-                      color: '#fff',
-                      padding: '6px 12px',
-                      borderRadius: 8,
-                      fontSize: 13,
-                      textDecoration: 'none'
-                    }}
-                  >
-                    <ExternalLink size={14} /> Live
-                  </motion.a>
+                <div className='ed-project-actions'>
+                  <InkButton
+                    label='Code'
+                    href={project.code}
+                    external
+                    size='sm'
+                    icon='right'
+                    ariaLabel={`View source code for ${project.title}`}
+                  />
+                  {project.live && project.live !== '#' && (
+                    <InkButton
+                      label='Live'
+                      href={project.live}
+                      external
+                      size='sm'
+                      icon='up-right'
+                      ariaLabel={`Open live demo for ${project.title}`}
+                    />
+                  )}
                 </div>
               </div>
-            </motion.div>
+            </Card>
           ))}
         </div>
       </div>
-    </motion.section>
+    </section>
   )
 }

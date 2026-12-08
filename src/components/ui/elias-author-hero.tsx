@@ -151,6 +151,10 @@ export interface EliasProps {
   splash?: Partial< EliasSplash >
   /** Forces reduced motion on or off; by default the visitor's prefers-reduced-motion setting is used */
   reducedMotion?: boolean
+  /** Hide built-in navbar when a shared host navbar is rendered */
+  hideNav?: boolean
+  /** Hide built-in cursor when a shared host cursor is rendered */
+  hideCursor?: boolean
   /** Extra classes for the outer wrapper */
   className?: string
 }
@@ -1558,9 +1562,18 @@ const FeaturedBook = () => {
 const DEPTH_SPRING = { stiffness: 50, damping: 18, mass: 0.9 }
 const SPOT_SPRING = { stiffness: 380, damping: 36, mass: 0.6 }
 
-const HeroSection = () => {
+const SPLASH_SESSION_KEY = 'ea-splash-seen'
+
+const HeroSection = ({ hideNav = false, hideCursor = false }: { hideNav?: boolean; hideCursor?: boolean }) => {
   const { BOOKS, IMAGES, LETTER: letter, MOTION, NAME, REDUCED } = useElias()
-  const [opened, setOpened] = useState(false)
+  const [skipSplash] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.sessionStorage.getItem(SPLASH_SESSION_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const [opened, setOpened] = useState(skipSplash)
   const [spotReady, setSpotReady] = useState(false)
   const [onScreen, setOnScreen] = useState(true)
 
@@ -1597,7 +1610,7 @@ const HeroSection = () => {
   const depthActive = finePointer && !reduceMotion
   const spotActive = depthActive && composition && spotReady
   const started = opened || prefersReduced
-  const cursorActive = finePointer && !prefersReduced
+  const cursorActive = !hideCursor && finePointer && !prefersReduced
 
   const spotStyle = { '--ea-spot-x': spotXVar, '--ea-spot-y': spotYVar, '--ea-spot-r': spotRadiusVar } as MotionStyle
 
@@ -1632,7 +1645,14 @@ const HeroSection = () => {
     }
   }, [])
 
-  const handleSplashOpen = useCallback(() => setOpened(true), [])
+  const handleSplashOpen = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(SPLASH_SESSION_KEY, '1')
+    } catch {
+      // Ignore storage failures
+    }
+    setOpened(true)
+  }, [])
 
   const handlePointerMove = (event: ReactPointerEvent< HTMLElement >) => {
     if (!depthActive) return
@@ -1673,16 +1693,20 @@ const HeroSection = () => {
       ref={sectionRef}
       id='top'
       aria-label={`${NAME.first} ${NAME.last}`}
-      className={cn('ea-hero bg-ea-page text-ea-ink font-ea-sans relative', cursorActive && 'ea-has-cursor')}
+      className={cn(
+        'ea-hero bg-ea-page text-ea-ink font-ea-sans relative',
+        hideNav && 'ea-hero--no-nav',
+        cursorActive && 'ea-has-cursor'
+      )}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
       <AuthorInkFilters />
       {cursorActive && <InkCursor />}
-      {!prefersReduced && <InkSplash onOpen={handleSplashOpen} />}
+      {!prefersReduced && !skipSplash && <InkSplash onOpen={handleSplashOpen} />}
 
       <IntroContext.Provider value={started}>
-        <HeroNavbar />
+        {!hideNav && <HeroNavbar />}
 
         <div className='ea-wrap ea-stage'>
           <m.div ref={canvasRef} className='ea-canvas' style={spotStyle}>
@@ -2734,6 +2758,12 @@ const BLOCK_CSS = `/* Scoped reset with zero specificity so component classes ov
     min-height: 100svh;
   }
 
+  .ea-hero--no-nav {
+    grid-template-rows: 1fr;
+    height: calc(100svh - var(--ea-nav-h, 84px));
+    min-height: calc(100svh - var(--ea-nav-h, 84px));
+  }
+
   .ea-stage {
     position: relative;
     min-height: 0;
@@ -3356,6 +3386,8 @@ const Elias = ({
   motion,
   splash,
   reducedMotion,
+  hideNav = false,
+  hideCursor = false,
   className
 }: EliasProps) => {
   const value: EliasContextValue = {
@@ -3388,7 +3420,7 @@ const Elias = ({
       <LazyMotion features={domAnimation}>
         <style>{BLOCK_CSS}</style>
         <main data-slot='elias' className={cn('bg-ea-page', className)} style={FILL}>
-          <HeroSection />
+          <HeroSection hideNav={hideNav} hideCursor={hideCursor} />
           <TechStripSection />
         </main>
       </LazyMotion>

@@ -55,6 +55,8 @@ const FEATURED_PROJECTS = [
 export default function Home() {
   return (
     <Elias
+      hideNav
+      hideCursor
       brand={{ name: 'SP', href: '#/' }}
       navLinks={{
         left: [

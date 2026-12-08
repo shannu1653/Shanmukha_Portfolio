@@ -1,243 +1,164 @@
-import React, { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import "./Skills.css";
+import React, { useEffect, useRef, useState } from 'react'
+import { m, useInView, useReducedMotion } from 'motion/react'
+import { Code2, Database, Layers, Layout, Server, Users } from 'lucide-react'
+import { Card, EASE, InkButton, PageHeader } from '@/components/editorial/EditorialUI'
+import { DarkMarqueeBand, SkillBubblesSection } from '@/components/editorial/SkillsWidgets'
 
-const SKILLS = [
-  { name: "Python", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
-  { name: "Django", logo: "https://static.cdnlogo.com/logos/d/3/django.svg" },
-  { name: "Django REST Framework", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/djangorest/djangorest-original.svg" },
+const MARQUEE_ROW_ONE = [
+  'Python',
+  'Django',
+  'Django REST Framework',
+  'React.js',
+  'JavaScript',
+  'HTML5',
+  'CSS3',
+  'Bootstrap',
+  'Framer Motion',
+]
 
-  { name: "HTML5", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" },
-  { name: "CSS3", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" },
-  { name: "JavaScript", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" },
-  { name: "React.js", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
+const MARQUEE_ROW_TWO = [
+  'MySQL',
+  'SQLite',
+  'Supabase',
+  'JWT Authentication',
+  'REST APIs',
+  'Git',
+  'GitHub',
+  'Render',
+  'Power BI',
+]
 
-  { name: "Bootstrap", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bootstrap/bootstrap-original.svg" },
-  { name: "Framer Motion", logo: "https://cdn.worldvectorlogo.com/logos/framer-motion.svg" },
+const SKILL_GROUPS = [
+  {
+    title: 'Frontend Technologies',
+    tone: 'sunrise',
+    Icon: Layout,
+    items: ['React.js', 'HTML5', 'CSS3', 'Bootstrap', 'Framer Motion'],
+  },
+  {
+    title: 'Backend Technologies',
+    tone: 'lamp',
+    Icon: Server,
+    items: ['Django', 'Django REST Framework', 'JWT Authentication', 'REST APIs'],
+  },
+  {
+    title: 'Databases & DevOps',
+    tone: 'path',
+    Icon: Database,
+    items: ['MySQL (Aiven)', 'SQLite', 'Supabase', 'Git', 'GitHub', 'Render'],
+  },
+  {
+    title: 'Programming Languages',
+    tone: 'days',
+    Icon: Code2,
+    items: ['Python', 'JavaScript (ES6+)'],
+  },
+  {
+    title: 'Core Technical Skills',
+    tone: 'sunrise',
+    Icon: Layers,
+    items: [
+      'Full Stack Web Development',
+      'API Development',
+      'Authentication & Authorization',
+      'Admin Dashboard Development',
+      'Cloud Deployment',
+    ],
+  },
+  {
+    title: 'Professional Skills',
+    tone: 'lamp',
+    Icon: Users,
+    items: [
+      'Problem Solving',
+      'Team Collaboration',
+      'Clean Code Practices',
+      'Time Management',
+      'Continuous Learning',
+      'Leadership Quality',
+    ],
+  },
+]
 
-  { name: "Render", logo: "https://avatars.githubusercontent.com/u/36424661?s=200&v=4" },
-
-
-  { name: "MySQL", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" },
-  { name: "SQLite", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlite/sqlite-original.svg" },
-  { name: "Supabase", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/supabase/supabase-original.svg" },
-
-  { name: "JWT Authentication", logo: "https://cdn.worldvectorlogo.com/logos/jwt-3.svg" },
-
-  { name: "Git", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" },
-  { name: "GitHub", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" },
-
-  { name: "Power BI", logo: "https://logo.svgcdn.com/logos/microsoft-power-bi.svg" },
-];
-
-const ROWS = [
-  [
-    {
-      title: "Programming Languages",
-      items: ["Python", "JavaScript (ES6+)",],
-    },
-    {
-      title: "Frontend Technologies",
-      items: ["React.js", "HTML5", "CSS3", "Bootstrap", "Framer Motion"],
-    },
-    {
-      title: "Backend Technologies",
-      items: ["Django", "Django REST Framework", "JWT Authentication", "REST APIs"],
-    },
-    {
-      title: "Databases & DevOps",
-      items: ["MySQL (Aiven)", "SQLite", "Supabase", "Git", "GitHub", "Render"],
-    },
-  ],
-  [
-    {
-      title: "Core Technical Skills",
-      items: [
-        "Full Stack Web Development",
-        "API Development",
-        "Authentication & Authorization",
-        "Admin Dashboard Development",
-        "Cloud Deployment",
-      ],
-    },
-    {
-      title: "Professional Skills",
-      items: [
-        "Problem Solving",
-        "Team Collaboration",
-        "Clean Code Practices",
-        "Time Management",
-        "Continuous Learning",
-        "Leadership Quality"
-      ],
-    },
-  ],
-];
-
-
-export default function Skills() {
-  const stageRef = useRef();
-  const isMobile = window.innerWidth <= 768;
-
+function SkillGroupCard({ group, idx }) {
+  const reduceMotion = useReducedMotion()
+  const listRef = useRef(null)
+  const inView = useInView(listRef, { once: true, amount: 0.1 })
+  const [fallbackShown, setFallbackShown] = useState(false)
 
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const circles = Array.from(stage.querySelectorAll(".skill-circle"));
-    const rect = stage.getBoundingClientRect();
-    const placed = [];
+    const timer = window.setTimeout(() => setFallbackShown(true), 1000)
+    return () => window.clearTimeout(timer)
+  }, [])
 
-    const isOverlapping = (x, y, size) =>
-      placed.some((p) => {
-        const dx = p.x - x;
-        const dy = p.y - y;
-        return Math.sqrt(dx * dx + dy * dy) < p.size / 2 + size / 2 + 40;
-      });
+  const pillsVisible = Boolean(reduceMotion || inView || fallbackShown)
+  const GroupIcon = group.Icon
 
-    circles.forEach((circle) => {
-      const size = circle.offsetWidth;
-      let x, y, tries = 0;
-      do {
-        x = Math.random() * (rect.width - size - 20);
-        y = Math.random() * (rect.height - size - 20);
-        tries++;
-      } while (isOverlapping(x, y, size) && tries < 150);
+  return (
+    <Card tone={group.tone} tilt lift index={idx} className='ed-skill-card'>
+      <div className='ed-skill-card-top'>
+        <span className='ed-skill-card-num'>{String(idx + 1).padStart(2, '0')}</span>
+        <span aria-hidden className='ed-skill-card-icon'>
+          <GroupIcon size={20} strokeWidth={1.8} />
+        </span>
+      </div>
 
-      placed.push({ x, y, size });
-      circle.style.left = `${x}px`;
-      circle.style.top = `${y}px`;
+      <h2 className='ed-skill-card-title'>{group.title}</h2>
 
-      const dx = (Math.random() - 0.5) * (isMobile ? 30 : 100);
-      const dy = (Math.random() - 0.5) * (isMobile ? 30 : 100);
-
-      circle.animate(
-        [{ transform: "translate(0, 0)" }, { transform: `translate(${dx}px, ${dy}px)` }],
-        {
-          duration: 5000 + Math.random() * 2000,
-          direction: "alternate",
-          iterations: Infinity,
-          easing: "ease-in-out",
-        }
-      );
-    });
-  }, []);
-
-return (
-  <section className="skills-container" id="skills">
-
-    {/* Header */}
-    <motion.div
-      className="skills-header"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1 }}
-    >
-      <h2 className="text-5xl text-cyan-400 font-semibold mb-3">My Skills</h2>
-      <div className="w-28 h-[2px] bg-cyan-400 mx-auto mb-6"></div>
-      <p className="text-gray-400 text-lg max-w-xl mx-auto">
-        ✨ Technical expertise blended with creativity — explore my core competencies below.
-      </p>
-    </motion.div>
-
-    {/* Floating Skills */}
-    <motion.div
-      className="skills-stage relative mx-auto mb-20"
-      ref={stageRef}
-      initial={{ opacity: 0, scale: 0.9 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 1.2, ease: "easeOut" }}
-      style={{
-        width: "100%",
-        height: isMobile ? "230px" : "550px",
-        borderRadius: "25px",
-        background: "radial-gradient(circle at 50% 50%, #0a0a0a, #101010)",
-        overflow: "hidden",
-        boxShadow: "inset 0 0 60px rgba(0,255,255,0.07)",
-        position: "relative",
-      }}
-    >
-      {SKILLS.map((s, i) => (
-        <motion.div
-          key={s.name}
-          className="skill-circle"
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: i * 0.05, duration: 0.5 }}
-          whileHover={!isMobile ? {
-            scale: 1.3,
-            boxShadow: "0 0 35px 10px rgba(0,255,255,0.6)",
-            background: "rgba(0,255,255,0.12)",
-          } : {}}
-          style={{
-            width: isMobile ? "34px" : "110px",
-            height: isMobile ? "34px" : "110px",
-            borderRadius: "50%",
-            position: "absolute",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            background: "rgba(0,255,255,0.06)",
-            border: "1px solid rgba(0,255,255,0.25)",
-            backdropFilter: "blur(8px)",
-            cursor: "pointer",
-          }}
-        >
-          <motion.img
-            src={s.logo}
-            alt={s.name}
-            style={{
-              width: isMobile ? "16px" : "50px",
-              height: isMobile ? "16px" : "50px",
-              objectFit: "contain",
-              marginBottom: isMobile ? "2px" : "5px",
-            }}
-          />
-
-          <span
-            style={{
-              color: "rgba(180,255,255,0.9)",
-              fontSize: isMobile ? "6px" : "13px",
-              fontWeight: 500,
-            }}
+      <ul ref={listRef} className='ed-skill-pills'>
+        {group.items.map((item, itemIdx) => (
+          <m.li
+            key={item}
+            className='ed-skill-pill'
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.92, y: 10 }}
+            animate={pillsVisible ? { opacity: 1, scale: 1, y: 0 } : undefined}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { delay: Math.min(idx, 3) * 0.05 + itemIdx * 0.04, duration: 0.45, ease: EASE }
+            }
           >
-            {s.name}
-          </span>
-        </motion.div>
-      ))}
-    </motion.div>
+            <span aria-hidden className='ed-skill-pill-dot' />
+            <span>{item}</span>
+          </m.li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
 
-    {/* Skills Table */}
-    <div className="skills-table">
-      {ROWS.map((row, rowIndex) => (
-        <div key={rowIndex} className="skills-row">
-          {row.map((col, colIndex) => (
-            <motion.div
-              key={col.title}
-              className="skill-box"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              whileHover={{ scale: 1.05 }}
-              transition={{
-                duration: 0.6,
-                delay: (rowIndex + colIndex) * 0.1,
-              }}
-            >
-              <h3>{col.title}</h3>
-              <ul>
-                {col.items.map((item, i) => (
-                  <motion.li key={i} whileHover={{ x: 6, color: "#00ffc8" }}>
-                    {item}
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
+export default function SkillNetwork() {
+  return (
+    <section className='ed-page' id='skills'>
+      <div className='ed-wrap'>
+        <PageHeader
+          role='Capabilities'
+          firstWord='My'
+          restTitle='Skills'
+          description='Technical expertise blended with clean engineering — explore the languages, frameworks, and tools I work with.'
+        />
+
+        <SkillBubblesSection />
+      </div>
+
+      <DarkMarqueeBand
+        rowOne={MARQUEE_ROW_ONE}
+        rowTwo={MARQUEE_ROW_TWO}
+        ariaLabel='Technologies marquee'
+      />
+
+      <div className='ed-wrap'>
+        <div className='ed-skills-grid'>
+          {SKILL_GROUPS.map((group, idx) => (
+            <SkillGroupCard key={group.title} group={group} idx={idx} />
           ))}
         </div>
-      ))}
-    </div>
 
-  </section>
-);
-
+        <div className='ed-skills-cta'>
+          <h2 className='ed-skills-cta-heading'>See these skills in action</h2>
+          <InkButton label='Projects' to='/projects' icon='up-right' />
+        </div>
+      </div>
+    </section>
+  )
 }
