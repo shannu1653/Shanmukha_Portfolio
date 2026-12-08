@@ -2,21 +2,7 @@ import React, { useRef } from 'react'
 import { m, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { Award, BookOpen, Code2, Database, GraduationCap, Layers, Server } from 'lucide-react'
 import { Card, EASE, InkButton, PageHeader, PASTEL_SEQUENCE } from '@/components/editorial/EditorialUI'
-import { DarkMarqueeBand, SkillBubblesSection } from '@/components/editorial/SkillsWidgets'
-
-const ROLES_ROW_ONE = [
-  'Full Stack Developer',
-  'Python Developer',
-  'Django Enthusiast',
-  'AI Enthusiast',
-]
-
-const ROLES_ROW_TWO = [
-  'RESTful APIs',
-  'SQL Databases',
-  'React Frontend',
-  'Computer Vision',
-]
+import { SkillBubblesSection } from '@/components/editorial/SkillsWidgets'
 
 const EDUCATION = [
   {
@@ -169,12 +155,6 @@ export default function AboutMe() {
 
         <SkillBubblesSection />
       </div>
-
-      <DarkMarqueeBand
-        rowOne={ROLES_ROW_ONE}
-        rowTwo={ROLES_ROW_TWO}
-        ariaLabel='Developer roles'
-      />
 
       <div className='ed-wrap'>
         <h2 className='ed-section-heading'>Education</h2>

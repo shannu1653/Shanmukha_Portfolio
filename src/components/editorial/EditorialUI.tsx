@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, m, useInView, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { AnimatePresence, m, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, Github, Linkedin } from 'lucide-react'
 
 export const EASE = [0.16, 1, 0.3, 1] as const
@@ -87,6 +87,7 @@ export interface InkButtonProps {
   to?: string
   href?: string
   external?: boolean
+  download?: boolean | string
   type?: 'button' | 'submit' | 'reset'
   disabled?: boolean
   size?: 'default' | 'sm'
@@ -101,6 +102,7 @@ export function InkButton({
   to,
   href,
   external,
+  download,
   type = 'button',
   disabled = false,
   size = 'default',
@@ -137,6 +139,7 @@ export function InkButton({
       href={href}
       className={classes}
       aria-label={ariaLabel}
+      download={download}
       target={external || /^https?:\/\//i.test(href) ? '_blank' : undefined}
       rel={external || /^https?:\/\//i.test(href) ? 'noreferrer' : undefined}
       onClick={onClick}
@@ -265,7 +268,7 @@ export function PageHeader({ role, firstWord, restTitle, description }: PageHead
   )
 }
 
-/* ------------------------------- Card ------------------------------- */
+/* ----------------------------- TiltCard ----------------------------- */
 
 const TILT_SPRING = { stiffness: 180, damping: 20, mass: 0.6 }
 
@@ -274,19 +277,25 @@ export interface CardProps {
   tone?: CardTone
   tilt?: boolean
   lift?: boolean
+  interactive?: boolean
   index?: number
   className?: string
   style?: React.CSSProperties
+  onClick?: () => void
+  cursorLabel?: string
 }
 
-export function Card({
+export function TiltCard({
   children,
   tone = 'sheet',
-  tilt = false,
+  tilt = true,
   lift = false,
+  interactive = false,
   index = 0,
   className = '',
   style,
+  onClick,
+  cursorLabel = 'view',
 }: CardProps) {
   const reduceMotion = useReducedMotion()
   const finePointer = useMediaQuery(MEDIA.finePointer)
@@ -294,6 +303,7 @@ export function Card({
   const cardRef = useRef<HTMLDivElement>(null)
   const inView = useInView(cardRef, { once: true, amount: 0.08 })
   const [fallbackShown, setFallbackShown] = useState(false)
+  const [hovered, setHovered] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setFallbackShown(true), 900)
@@ -304,43 +314,74 @@ export function Card({
 
   const rx = useMotionValue(0)
   const ry = useMotionValue(0)
+  const sx = useMotionValue(50)
+  const sy = useMotionValue(50)
   const rotateX = useSpring(rx, TILT_SPRING)
   const rotateY = useSpring(ry, TILT_SPRING)
+  const shineX = useSpring(sx, TILT_SPRING)
+  const shineY = useSpring(sy, TILT_SPRING)
+  const shineBg = useMotionTemplate`radial-gradient(320px circle at ${shineX}% ${shineY}%, rgba(255, 255, 255, 0.42), transparent 68%)`
 
   const handleMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!tiltEnabled) return
     const rect = event.currentTarget.getBoundingClientRect()
-    const px = ((event.clientX - rect.left) / rect.width) * 2 - 1
-    const py = ((event.clientY - rect.top) / rect.height) * 2 - 1
-    ry.set(px * 4.5)
-    rx.set(-py * 4.5)
+    const nx = (event.clientX - rect.left) / rect.width
+    const ny = (event.clientY - rect.top) / rect.height
+    ry.set((nx * 2 - 1) * 5.5)
+    rx.set(-(ny * 2 - 1) * 5.5)
+    sx.set(nx * 100)
+    sy.set(ny * 100)
+  }
+
+  const handleEnter = () => {
+    if (tiltEnabled) setHovered(true)
   }
 
   const handleLeave = () => {
+    setHovered(false)
     rx.set(0)
     ry.set(0)
+    sx.set(50)
+    sy.set(50)
   }
 
   return (
     <m.div
       ref={cardRef}
+      data-cursor={cursorLabel}
       className={`ed-card ${className}`.trim()}
       style={{
+        position: 'relative',
         backgroundColor: PASTEL_TONES[tone],
-        ...(tiltEnabled ? { rotateX, rotateY, transformPerspective: 900 } : {}),
+        transformStyle: tiltEnabled ? 'preserve-3d' : undefined,
+        ...(tiltEnabled ? { rotateX, rotateY, transformPerspective: 950 } : {}),
         ...style,
       }}
-      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-      animate={visible ? { opacity: 1, y: 0 } : undefined}
-      whileHover={lift && finePointer && !reduceMotion ? { y: -4 } : undefined}
-      transition={reduceMotion ? { duration: 0 } : { delay: Math.min(index, 5) * 0.06, duration: 0.65, ease: EASE }}
+      initial={reduceMotion ? false : { opacity: 0, y: 24, rotateX: 8, transformPerspective: 950 }}
+      animate={visible ? { opacity: 1, y: 0, rotateX: 0 } : undefined}
+      whileHover={lift && finePointer && !reduceMotion ? { y: -5 } : undefined}
+      whileTap={!finePointer && !reduceMotion && (interactive || onClick) ? { scale: 0.985 } : undefined}
+      transition={reduceMotion ? { duration: 0 } : { delay: Math.min(index, 5) * 0.06, duration: 0.7, ease: EASE }}
       onPointerMove={tiltEnabled ? handleMove : undefined}
+      onPointerEnter={tiltEnabled ? handleEnter : undefined}
       onPointerLeave={tiltEnabled ? handleLeave : undefined}
+      onClick={onClick}
     >
-      {children}
+      {tiltEnabled && (
+        <m.span
+          aria-hidden
+          className='ed-card-shine'
+          style={{ background: shineBg }}
+          animate={{ opacity: hovered ? 1 : 0 }}
+          transition={{ duration: 0.25, ease: EASE }}
+        />
+      )}
+      <div className='ed-card-depth'>{children}</div>
     </m.div>
   )
 }
+
+export const Card = TiltCard
 
 /* -------------------------------- Tag ------------------------------- */
 
@@ -405,8 +446,11 @@ const TRAIL_SPRING = { stiffness: 420, damping: 34, mass: 0.5 }
 
 function cursorModeFor(target: EventTarget | null): CursorMode {
   if (!(target instanceof Element)) return 'dot'
-  if (target.closest('.ea-book-frame, [data-cursor="read"]')) return 'read'
-  if (target.closest('a, button, [role="button"]')) return 'link'
+  if (target.closest('a, button, [role="button"]')) {
+    if (target.closest('.ea-book-frame, [data-cursor="view"]')) return 'read'
+    return 'link'
+  }
+  if (target.closest('.ea-book-frame, .ed-card, [data-cursor="view"]')) return 'read'
   return 'dot'
 }
 
@@ -495,7 +539,7 @@ export function CustomCursor() {
           animate={mode === 'read' ? { transform: 'scale(1)', opacity: 1 } : { transform: 'scale(0)', opacity: 0 }}
           transition={{ duration: 0.35, ease: EASE }}
         >
-          Click
+          View
         </m.div>
       </m.div>
 

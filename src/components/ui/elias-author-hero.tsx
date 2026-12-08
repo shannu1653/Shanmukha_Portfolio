@@ -15,7 +15,7 @@
 
 import { createContext, Fragment, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'react'
-import { animate, AnimatePresence, domAnimation, LazyMotion, m, useAnimationFrame, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, MenuIcon, XIcon } from 'lucide-react'
 
@@ -1783,71 +1783,6 @@ const HeroSection = ({ hideNav = false, hideCursor = false }: { hideNav?: boolea
   )
 }
 
-const TECH_ITEMS = ['Python', 'Django', 'React', 'MySQL', 'REST APIs'] as const
-
-const TechStripSection = () => {
-  const reduceMotion = useReduce()
-  const [paused, setPaused] = useState(false)
-  const trackRef = useRef< HTMLDivElement >(null)
-  const x = useMotionValue(0)
-  const xTransform = useMotionTemplate`translateX(${x}%)`
-
-  useAnimationFrame((_, delta) => {
-    if (reduceMotion || paused) return
-
-    const next = x.get() - (delta / 1000) * 3.2
-    x.set(next <= -50 ? next + 50 : next)
-  })
-
-  return (
-    <m.section
-      aria-label='Core technologies'
-      className='ea-tech-section bg-ea-page text-ea-ink font-ea-sans'
-      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={reduceMotion ? { duration: 0 } : { duration: 0.7, ease: EASE }}
-    >
-      <div className='ea-wrap ea-tech-inner'>
-        <span className='ea-tech-eyebrow text-ea-muted'>Stack</span>
-        {reduceMotion ? (
-          <ul className='ea-tech-static'>
-            {TECH_ITEMS.map((item, idx) => (
-              <Fragment key={item}>
-                {idx > 0 && <li aria-hidden className='text-ea-accent'>/</li>}
-                <li className='ea-tech-item font-ea-display'>{item}</li>
-              </Fragment>
-            ))}
-          </ul>
-        ) : (
-          <div
-            className='ea-tech-marquee'
-            onPointerEnter={() => setPaused(true)}
-            onPointerLeave={() => setPaused(false)}
-          >
-            <m.div
-              ref={trackRef}
-              className='ea-tech-track'
-              style={{ transform: xTransform }}
-            >
-              {[0, 1].map(copy => (
-                <div key={copy} aria-hidden={copy === 1} className='ea-tech-group'>
-                  {TECH_ITEMS.map(item => (
-                    <span key={`${copy}-${item}`} className='ea-tech-unit'>
-                      <span className='ea-tech-item font-ea-display'>{item}</span>
-                      <span aria-hidden className='text-ea-accent ea-tech-sep'>/</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </m.div>
-          </div>
-        )}
-      </div>
-    </m.section>
-  )
-}
-
 /* ----------------------------- Root ----------------------------- */
 
 const FILL = { width: '100%' } as const
@@ -3044,71 +2979,6 @@ const BLOCK_CSS = `/* Scoped reset with zero specificity so component classes ov
   transform-style: preserve-3d;
 }
 
-.ea-tech-section {
-  border-top: 1px solid rgb(23 20 18 / 0.12);
-  padding-block: 28px;
-  overflow: clip;
-}
-
-.ea-tech-inner {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.ea-tech-eyebrow {
-  flex-shrink: 0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.ea-tech-marquee {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-}
-
-.ea-tech-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
-.ea-tech-group {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.ea-tech-unit {
-  display: inline-flex;
-  align-items: center;
-}
-
-.ea-tech-item {
-  font-size: clamp(18px, 2.2vw, 28px);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.ea-tech-sep {
-  margin-inline: clamp(16px, 2.4vw, 32px);
-  font-weight: 600;
-}
-
-.ea-tech-static {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-}
-
 @media (hover: hover) {
   .ea-link::after {
     content: '';
@@ -3421,7 +3291,6 @@ const Elias = ({
         <style>{BLOCK_CSS}</style>
         <main data-slot='elias' className={cn('bg-ea-page', className)} style={FILL}>
           <HeroSection hideNav={hideNav} hideCursor={hideCursor} />
-          <TechStripSection />
         </main>
       </LazyMotion>
     </EliasContext.Provider>

@@ -29,7 +29,15 @@ declare module 'lucide-react' {
   export const Users: ComponentType<LucideProps>
   export const GraduationCap: ComponentType<LucideProps>
   export const BookOpen: ComponentType<LucideProps>
+  export const Maximize2: ComponentType<LucideProps>
+  export const FileText: ComponentType<LucideProps>
+  export const Briefcase: ComponentType<LucideProps>
+  export const FolderGit2: ComponentType<LucideProps>
+  export const MapPin: ComponentType<LucideProps>
+  export const Phone: ComponentType<LucideProps>
   export const Send: ComponentType<LucideProps>
+  export const ThumbsUp: ComponentType<LucideProps>
+  export const ThumbsDown: ComponentType<LucideProps>
   const icons: Record<string, ComponentType<LucideProps>>
   export default icons
 }
