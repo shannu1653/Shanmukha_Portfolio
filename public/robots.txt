@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shanmukha-portfolio-three.vercel.app/sitemap.xml
