@@ -115,7 +115,7 @@ export default function AboutMe() {
           role='Profile'
           firstWord='About'
           restTitle='Me'
-          description='Python Full-Stack Developer & MCA Graduate focused on clean architecture, Django backends, and intelligent web systems.'
+          description='Software Engineer & Python Full-Stack Developer focused on clean architecture, Django, AI, and Machine Learning systems.'
         />
 
         <div className='ed-about-intro-grid'>
@@ -136,10 +136,10 @@ export default function AboutMe() {
             transition={reduceMotion ? { duration: 0 } : { delay: 0.25, duration: 0.7, ease: EASE }}
           >
             <p>
-              Hi, I&rsquo;m <strong>Shanmukha Penta</strong> — an aspiring{' '}
-              <strong>Python Fullstack Developer</strong> and{' '}
-              <strong>Django Learning enthusiast</strong>. I enjoy transforming ideas into efficient and user-friendly web applications.
-              I&rsquo;m deeply focused on building intelligent systems that solve real-world problems through data and automation.
+              Hi, I&rsquo;m <strong>Shanmukha Penta</strong> — a{' '}
+              <strong>Software Engineer</strong> and{' '}
+              <strong>Python Django Developer</strong>. I enjoy transforming ideas into efficient and user-friendly web applications.
+              I&rsquo;m deeply focused on building intelligent AI and Machine Learning systems that solve real-world problems through data and automation.
             </p>
             <p>
               Beyond coding, I focus on building efficient backend systems using <strong>Django</strong>, designing{' '}

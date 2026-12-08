@@ -1775,7 +1775,9 @@ const HeroSection = ({ hideNav = false, hideCursor = false }: { hideNav?: boolea
             <div className='ea-figure'>
               <div className='ea-layer ea-layer-name ea-layer-base'>
                 <h1 className='ea-name font-ea-display font-black uppercase'>
-                  <span className='sr-only'>{`${NAME.first} ${NAME.last}`}</span>
+                  <span className='sr-only'>
+                    {NAME.first === 'Penta' && NAME.last === 'Shanmukha' ? 'Shanmukha Penta' : `${NAME.first} ${NAME.last}`}
+                  </span>
 
                   <m.span className='ea-name-first text-ea-accent' style={{ x: firstX, y: mobileDepthActive ? firstScrollY : firstY }}>
                     <MaskedWord text={NAME.first} delay={delays.first} from='below' />

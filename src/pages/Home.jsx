@@ -74,10 +74,10 @@ export default function Home() {
       navStatus={{ label: '', detail: '' }}
       name={{ first: 'Penta', last: 'Shanmukha' }}
       intro={{
-        roles: ['Full Stack Developer', 'Python Developer', 'AI Enthusiast'],
+        roles: ['Software Engineer', 'Python Developer', 'AI Enthusiast'],
         headline: ['Building web apps', 'with Python, Django', 'and React.'],
         description:
-          'Full stack developer based in Vizianagaram, India, with an interest in AI and computer vision.',
+          'Software Engineer based in Vizianagaram, India, working with Python, Django, AI, and computer vision.',
       }}
       portrait={{
         src: '/portrait.png',
