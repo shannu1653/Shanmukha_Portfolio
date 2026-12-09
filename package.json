@@ -23,7 +23,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^5.5.0",
-    "react-router-dom": "^6.14.1",
+    "react-router-dom": "^7.18.7",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },
@@ -31,6 +31,6 @@
     "@sparticuz/chromium": "158.0.1",
     "@vitejs/plugin-react": "^5.1.0",
     "puppeteer": "26.0.0",
-    "vite": "^5.0.0"
+    "vite": "^6.4.4"
   }
 }
