@@ -12,7 +12,7 @@ const FEATURED_PROJECTS = [
     chapter: 'Overview',
     chapterTitle: 'Personal Portfolio',
     text: 'Modern responsive developer portfolio with gallery, certificates, resume and UI animations.',
-    href: 'https://shanmukha-portfolio-three.vercel.app',
+    href: 'https://shanmukhapenta.vercel.app',
   },
   {
     label: 'Featured Project',
