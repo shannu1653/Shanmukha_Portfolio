@@ -19,8 +19,18 @@ export const SKILLS = [
   { name: 'JWT Authentication', logo: 'https://cdn.worldvectorlogo.com/logos/jwt-3.svg' },
   { name: 'Git', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg' },
   { name: 'GitHub', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg' },
-  { name: 'Power BI', logo: 'https://logo.svgcdn.com/logos/microsoft-power-bi.svg' },
+  { name: 'Power BI', icon: 'powerbi' },
 ]
+
+function PowerBiIcon({ className }) {
+  return (
+    <svg viewBox='0 0 24 24' fill='none' aria-hidden='true' className={className}>
+      <rect x='3' y='13' width='4.2' height='8' rx='1' fill='#D49C0A' />
+      <rect x='9.9' y='8.5' width='4.2' height='12.5' rx='1' fill='#E8B30D' />
+      <rect x='16.8' y='3' width='4.2' height='18' rx='1' fill='#F2C811' />
+    </svg>
+  )
+}
 
 export function SkillBubblesSection() {
   const stageRef = useRef(null)
@@ -138,7 +148,11 @@ export function SkillBubblesSection() {
                 backgroundColor: PASTEL_TONES[tone],
               }}
             >
-              <img src={s.logo} alt={s.name} className='ed-skill-bubble-logo' />
+              {s.icon === 'powerbi' ? (
+                <PowerBiIcon className='ed-skill-bubble-logo' />
+              ) : (
+                <img src={s.logo} alt={s.name} className='ed-skill-bubble-logo' />
+              )}
               <span className='ed-skill-bubble-label'>{s.name}</span>
             </m.button>
           )

@@ -44,20 +44,3 @@ declare module 'lucide-react' {
   export default icons
 }
 
-declare module 'react-router-dom' {
-  import type { ComponentType, ReactNode } from 'react'
-  export interface LinkProps {
-    to: string
-    className?: string
-    style?: React.CSSProperties
-    onClick?: () => void
-    children?: ReactNode
-    'aria-label'?: string
-  }
-  export const Link: ComponentType<LinkProps>
-  export const NavLink: ComponentType<any>
-  export const HashRouter: ComponentType<{ children?: ReactNode }>
-  export const Routes: ComponentType<{ children?: ReactNode }>
-  export const Route: ComponentType<{ path: string; element: ReactNode }>
-  export function useLocation(): { pathname: string; search: string; hash: string }
-}

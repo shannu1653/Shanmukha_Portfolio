@@ -57,20 +57,20 @@ export default function Home() {
     <Elias
       hideNav
       hideCursor
-      brand={{ name: 'SP', href: '#/' }}
+      brand={{ name: 'SP', href: '/' }}
       navLinks={{
         left: [
-          { label: 'Home', href: '#/', active: true },
-          { label: 'Projects', href: '#/projects' },
-          { label: 'Skills', href: '#/skills' },
+          { label: 'Home', href: '/', active: true },
+          { label: 'Projects', href: '/projects' },
+          { label: 'Skills', href: '/skills' },
         ],
         right: [
-          { label: 'About', href: '#/about' },
-          { label: 'Resume', href: '#/resume' },
-          { label: 'Blog', href: '#/blog' },
+          { label: 'About', href: '/about' },
+          { label: 'Resume', href: '/resume' },
+          { label: 'Blog', href: '/blog' },
         ],
       }}
-      navCta={{ label: 'Contact', href: '#/contact' }}
+      navCta={{ label: 'Contact', href: '/contact' }}
       navStatus={{ label: '', detail: '' }}
       name={{ first: 'Penta', last: 'Shanmukha' }}
       intro={{
@@ -87,7 +87,7 @@ export default function Home() {
       }}
       books={FEATURED_PROJECTS}
       bookCard={{
-        href: '#/projects',
+        href: '/projects',
         open: 'Open',
         close: 'Close and show the next project',
         folio: '1',
