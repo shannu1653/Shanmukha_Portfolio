@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.resolve(__dirname, '..')
 const DIST_DIR = path.join(ROOT_DIR, 'dist')
-const SITE_URL = 'https://shanmukha-portfolio-three.vercel.app'
+const SITE_URL = 'https://shanmukhapenta.vercel.app'
 
 const ROUTES = [
   { route: '/', outFile: 'index.html', isNotFound: false },

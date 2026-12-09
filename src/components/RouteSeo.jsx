@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-const SITE_URL = 'https://shanmukha-portfolio-three.vercel.app'
+const SITE_URL = 'https://shanmukhapenta.vercel.app'
 
 const DEFAULT_OG_IMAGE = `${SITE_URL}/portrait.png`
 

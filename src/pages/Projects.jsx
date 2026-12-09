@@ -15,7 +15,7 @@ const PROJECTS = [
     desc: 'Modern responsive developer portfolio with gallery, certificates, resume and UI animations.',
     ss: '/gallery/portfolio.png',
     tech: ['React', 'Vite', 'CSS', 'Framer Motion'],
-    live: 'https://shanmukha-portfolio-three.vercel.app',
+    live: 'https://shanmukhapenta.vercel.app',
     code: 'https://github.com/shannu1653/Shanmukha_Portfolio',
   },
   {

@@ -6,7 +6,7 @@
 <a href="https://drive.google.com/file/d/1bC3viGDF6CxyWz5S2h5CY9PbG81475JD/view">
 <img src="https://img.shields.io/badge/Download%20CV-00ffd5?style=for-the-badge"/>
 </a>
-<a href="https://shanmukha-portfolio-three.vercel.app/">
+<a href="https://shanmukhapenta.vercel.app/">
 <img src="https://img.shields.io/badge/Portfolio-6366f1?style=for-the-badge"/>
 </a>
 <a href="https://www.linkedin.com/in/shanmukhapenta/">
@@ -26,7 +26,7 @@ I love crafting premium UI, scalable backends, and meaningful digital products.
 
 ## 🌐 Live Portfolio
 
-👉 https://shanmukha-portfolio-three.vercel.app/
+👉 https://shanmukhapenta.vercel.app/
 
 ---
 
@@ -89,7 +89,7 @@ I love crafting premium UI, scalable backends, and meaningful digital products.
 🔹 Gallery, Certificates, Resume Download  
 🔹 Responsive Premium UI  
 
-🌐 Live Demo: https://shanmukha-portfolio-three.vercel.app  
+🌐 Live Demo: https://shanmukhapenta.vercel.app
 💻 GitHub: https://github.com/shannu1653/Shanmukha_Portfolio
 
 ---
@@ -167,7 +167,7 @@ adding soon...................
 
 📧 Email: pentashanmukha2002@gmail.com  
 💼 LinkedIn: https://www.linkedin.com/in/shanmukhapenta  
-🌐 Portfolio: https://shanmukha-portfolio-three.vercel.app  
+🌐 Portfolio: https://shanmukhapenta.vercel.app
 💬 WhatsApp: https://wa.me/918096085857  
 
 ---
