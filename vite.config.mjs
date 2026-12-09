@@ -14,5 +14,5 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  base: './', // 👈 this fixes the blank page on deployment
+  base: '/',
 })

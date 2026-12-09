@@ -219,7 +219,7 @@ export default function Certificates() {
   return (
     <section className="container" style={{ padding: "40px 0" }}>
       <div className="card" style={{ background: "#111", borderRadius: 12, padding: 24 }}>
-        <h2 style={{ fontSize: "1.8rem", color: "#fff", marginBottom: 4 }}>Certificates 🏅</h2>
+        <h1 style={{ fontSize: "1.8rem", color: "#fff", marginBottom: 4 }}>Certificates 🏅</h1>
         <p className="lead" style={{ color: "#aaa" }}>
           Explore my certifications — technical &amp; others.
         </p>

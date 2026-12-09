@@ -2,6 +2,7 @@ import React from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { domAnimation, LazyMotion } from 'motion/react'
 import Navbar from './components/Navbar'
+import RouteSeo from './components/RouteSeo'
 import { CustomCursor, Footer, PageTransition } from './components/editorial/EditorialUI'
 import Home from './pages/Home'
 import Projects from './pages/Projects'
@@ -36,6 +37,7 @@ export default function App() {
   return (
     <LazyMotion features={domAnimation}>
       <div className="app">
+        <RouteSeo />
         <CustomCursor />
         <PageTransition routeKey={pathname} />
         <Navbar />

@@ -56,7 +56,7 @@ declare module 'react-router-dom' {
   }
   export const Link: ComponentType<LinkProps>
   export const NavLink: ComponentType<any>
-  export const HashRouter: ComponentType<{ children?: ReactNode }>
+  export const BrowserRouter: ComponentType<{ children?: ReactNode }>
   export const Routes: ComponentType<{ children?: ReactNode }>
   export const Route: ComponentType<{ path: string; element: ReactNode }>
   export function useLocation(): { pathname: string; search: string; hash: string }

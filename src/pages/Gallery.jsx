@@ -330,9 +330,9 @@ export default function Gallery() {
       animate="visible"
       exit="hidden"
     >
-      <motion.h2 className="gallery-title" variants={childVariants}>
+      <motion.h1 className="gallery-title" variants={childVariants}>
         Gallery
-      </motion.h2>
+      </motion.h1>
 
       <motion.div className="tab-buttons" variants={childVariants}>
         {["personal", "projects", "achievements"].map((type) => (
