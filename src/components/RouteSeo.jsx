@@ -9,21 +9,21 @@ export const ROUTE_SEO = {
   '/': {
     title: 'Shanmukha Penta | Software Engineer | Python Django Developer',
     description:
-      "Explore Shanmukha Penta's professional portfolio. Software Engineer at Datapoint specializing in Python, Django, Machine Learning, Artificial Intelligence, Deep Learning and Web Development. Explore projects, technical skills and professional experience.",
+      'Shanmukha Penta — Software Engineer specializing in Python, Django, AI, and Machine Learning. Explore projects, technical skills, and resume.',
     canonical: `${SITE_URL}/`,
     image: DEFAULT_OG_IMAGE,
   },
   '/about': {
     title: 'About Shanmukha Penta | Software Engineer & Python Developer',
     description:
-      'Learn about Shanmukha Penta, a Software Engineer and MCA graduate specializing in Python, Django, Django REST Framework, Artificial Intelligence, and Machine Learning web development.',
+      'About Shanmukha Penta, an MCA graduate and Software Engineer focused on Python, Django, REST APIs, Artificial Intelligence, and Machine Learning.',
     canonical: `${SITE_URL}/about`,
     image: DEFAULT_OG_IMAGE,
   },
   '/projects': {
     title: 'Projects | Shanmukha Penta — Python, Django & React Portfolio',
     description:
-      'Explore full-stack web development projects by Shanmukha Penta built with Python, Django, Django REST Framework, React, and MySQL, including MCA Study Hub and Smart EV Station Locator.',
+      'Explore full-stack projects by Shanmukha Penta built with Python, Django, Django REST Framework, React, and MySQL, including MCA Study Hub.',
     canonical: `${SITE_URL}/projects`,
     image: `${SITE_URL}/gallery/portfolio.png`,
   },
@@ -44,7 +44,7 @@ export const ROUTE_SEO = {
   '/certificates': {
     title: 'Certificates & Awards | Shanmukha Penta',
     description:
-      "Explore Shanmukha Penta's technical certifications, internships, and hackathon awards across Artificial Intelligence, Machine Learning, Data Analytics, AWS, and Web Development.",
+      "View Shanmukha Penta's certifications, internships, and hackathon awards in AI, Machine Learning, Data Analytics, AWS, and Web Development.",
     canonical: `${SITE_URL}/certificates`,
     image: `${SITE_URL}/certs/webathon.jpg`,
   },
