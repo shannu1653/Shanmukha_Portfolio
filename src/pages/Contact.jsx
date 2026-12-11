@@ -13,7 +13,7 @@ const QUICK_LINKS = [
   { img: "/linkedin.png", title: "LinkedIn", link: "https://www.linkedin.com/in/shanmukhapenta/" },
   { img: "/gmail.png", title: "Email", link: "mailto:pentashanmukha2002@gmail.com" },
   { img: "/whatsapp.png", title: "WhatsApp", link: "https://wa.me/+918096085857" },
-  { img: "/insta.png", title: "Instagram", link: "https://www.instagram.com/mr.shannu1653/" },
+  { img: "/insta.png", title: "Instagram", link: "https://www.instagram.com/shanmukha_penta/" },
   { img: "/facebook.png", title: "Facebook", link: "https://www.facebook.com/shanmukhap.penta/" },
 ];
 
