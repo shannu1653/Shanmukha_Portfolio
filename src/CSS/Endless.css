@@ -1,63 +1,121 @@
 .endless-section {
   position: relative;
   width: 100%;
+  min-height: 440px;
+  height: clamp(440px, 68vh, 580px);
   background: #0b0b0b;
   color: #f5f5f5;
   overflow: hidden;
-  padding: 28px 16px 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.endless-section::before {
-  content: "";
+/* Soft central illumination & deep corridor vignette */
+.endless-atmosphere {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.06) 0%, rgba(11, 11, 11, 0) 62%),
-    linear-gradient(180deg, rgba(11, 11, 11, 0.92) 0%, rgba(11, 11, 11, 0.15) 22%, rgba(11, 11, 11, 0.15) 78%, #0b0b0b 100%);
+    radial-gradient(ellipse 36% 42% at 50% 50%, rgba(255, 255, 255, 0.075) 0%, rgba(148, 163, 184, 0.025) 36%, rgba(11, 11, 11, 0) 70%),
+    radial-gradient(ellipse 92% 88% at 50% 50%, rgba(11, 11, 11, 0) 46%, rgba(11, 11, 11, 0.78) 88%, #0b0b0b 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Perspective converging lines & concentric focal rings */
+.endless-guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Ambient drifting particles */
+.endless-particles {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
   z-index: 2;
 }
 
-.endless-header {
-  position: relative;
-  z-index: 4;
-  max-width: 760px;
-  margin: 0 auto 12px;
-  text-align: center;
+.endless-particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.28);
+  opacity: 0.35;
+  animation: endlessParticleDrift 9s ease-in-out infinite alternate;
+  animation-play-state: running;
 }
 
-.endless-heading {
-  margin: 0 0 6px;
-  font-size: clamp(1.35rem, 2.5vw, 2rem);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #f5f5f5;
+.endless-section[data-paused="true"] .endless-particle {
+  animation-play-state: paused;
 }
 
-.endless-subtitle {
-  margin: 0;
-  font-size: clamp(0.85rem, 1.2vw, 0.96rem);
-  line-height: 1.5;
-  color: #a3a3a3;
+@keyframes endlessParticleDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(8px, -18px, 0) scale(1.25);
+    opacity: 0.25;
+  }
 }
 
+/* 3D Corridor Stage */
 .endless-stage {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 340px;
-  perspective: 620px;
+  height: 100%;
+  perspective: 680px;
   transform-style: preserve-3d;
   pointer-events: none;
   overflow: hidden;
   user-select: none;
+  z-index: 3;
+  --endless-vanish-z: -1450px;
 }
 
 .endless-world {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+}
+
+/* Deep far-center vanishing point text inside the 3D world */
+.endless-vanish-anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate3d(-50%, -50%, var(--endless-vanish-z));
+  transform-style: preserve-3d;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.endless-vanish-name {
+  margin: 0;
+  font-family: var(--ea-font-display, "Inter", system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(248, 250, 252, 0.94);
+  text-shadow:
+    0 0 18px rgba(255, 255, 255, 0.45),
+    0 0 42px rgba(255, 255, 255, 0.2);
 }
 
 .endless-panel {
@@ -68,7 +126,7 @@
   border-radius: 12px;
   overflow: hidden;
   background: #141414;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   transform-style: preserve-3d;
   backface-visibility: hidden;
   will-change: transform, opacity;
@@ -91,12 +149,34 @@
 }
 
 /* Reduced-motion static presentation */
+.endless-section.is-reduced-motion {
+  height: auto;
+  min-height: 360px;
+  padding: 40px 16px 36px;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.endless-reduced-heading {
+  position: relative;
+  z-index: 6;
+  margin: 0;
+  font-family: var(--ea-font-display, "Inter", system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(248, 250, 252, 0.92);
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+}
+
 .endless-static-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
   gap: 10px;
+  width: 100%;
   max-width: 1180px;
-  margin: 16px auto 8px;
   position: relative;
   z-index: 3;
 }
@@ -105,7 +185,7 @@
   border-radius: 10px;
   overflow: hidden;
   background: #141414;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .endless-static-card img {
@@ -116,14 +196,18 @@
   object-position: center 20%;
 }
 
+.endless-section.is-reduced-motion .endless-particle {
+  animation: none;
+}
+
 @media (min-width: 640px) {
   .endless-section {
-    padding: 32px 24px 24px;
+    height: clamp(520px, 74vh, 640px);
   }
 
   .endless-stage {
-    height: 440px;
-    perspective: 840px;
+    perspective: 880px;
+    --endless-vanish-z: -1680px;
   }
 
   .endless-static-grid {
@@ -134,15 +218,21 @@
 
 @media (min-width: 1024px) {
   .endless-section {
-    padding: 36px 24px 26px;
+    height: clamp(600px, 82vh, 720px);
   }
 
   .endless-stage {
-    height: clamp(470px, 64vh, 600px);
     perspective: 1100px;
+    /* At perspective 1100px and z=-1920px, scale is 1100/3020 ≈ 0.364 -> 50px renders ~18px */
+    --endless-vanish-z: -1920px;
+  }
+
+  .endless-vanish-name {
+    font-size: 48px;
+    letter-spacing: 0.18em;
   }
 
   .endless-panel {
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.62);
   }
 }

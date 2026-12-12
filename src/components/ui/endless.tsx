@@ -14,8 +14,7 @@ export interface EndlessImageItem {
 
 export interface EndlessProps {
   images: EndlessImageItem[];
-  heading?: string;
-  subtitle?: string;
+  name?: string;
   duration?: number;
   farZ?: number;
   nearZ?: number;
@@ -25,28 +24,43 @@ export interface EndlessProps {
   className?: string;
 }
 
-const CORRIDOR_SIZES = "(max-width: 639px) 150px, (max-width: 1023px) 200px, 270px";
-const VISIBLE_CONCURRENCY = 12;
+const CORRIDOR_SIZES = "(max-width: 639px) 150px, (max-width: 1023px) 210px, 270px";
+const VISIBLE_CONCURRENCY = 16;
+
+const PARTICLES = [
+  { left: "14%", top: "24%", delay: "0s" },
+  { left: "26%", top: "68%", delay: "1.4s" },
+  { left: "34%", top: "18%", delay: "2.6s" },
+  { left: "44%", top: "78%", delay: "0.9s" },
+  { left: "58%", top: "20%", delay: "3.1s" },
+  { left: "66%", top: "72%", delay: "1.8s" },
+  { left: "78%", top: "30%", delay: "0.5s" },
+  { left: "86%", top: "62%", delay: "2.2s" },
+];
 
 function getViewportLayout(width: number) {
   if (width < 640) {
-    return { spreadX: 98, spreadY: 28, panelScale: 0.56 };
+    return { spreadX: 220, spreadY: 44, panelScale: 0.42 };
   }
   if (width < 1024) {
-    return { spreadX: 185, spreadY: 46, panelScale: 0.78 };
+    return { spreadX: 255, spreadY: 58, panelScale: 0.72 };
   }
-  return { spreadX: Math.min(340, Math.max(250, width * 0.23)), spreadY: 70, panelScale: 1 };
+  return {
+    spreadX: Math.min(350, Math.max(295, width * 0.24)),
+    spreadY: 86,
+    panelScale: 0.96,
+  };
 }
 
 function getPanelBaseSize(imgWidth: number, imgHeight: number) {
   const ratio = imgWidth / Math.max(1, imgHeight);
   if (ratio >= 1.25) {
-    return { width: 280, height: Math.round(280 / ratio) };
+    return { width: 270, height: Math.round(270 / ratio) };
   }
   if (ratio <= 0.85) {
-    return { width: 205, height: Math.round(205 / ratio) };
+    return { width: 195, height: Math.round(195 / ratio) };
   }
-  return { width: 230, height: Math.round(230 / ratio) };
+  return { width: 220, height: Math.round(220 / ratio) };
 }
 
 function subscribeReducedMotion(callback: () => void) {
@@ -63,8 +77,7 @@ function getReducedMotionSnapshot() {
 
 export function Endless({
   images,
-  heading = "Through My Lens",
-  subtitle = "Personal moments, technology, travel and achievements.",
+  name = "SHANMUKH",
   duration = 16,
   farZ = -2400,
   nearZ = 780,
@@ -74,7 +87,8 @@ export function Endless({
   className = "",
 }: EndlessProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const panelRefs = useRef<(HTMLElement | null)[]>([]);
+  const nameRef = useRef<HTMLHeadingElement | null>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const layoutRef = useRef(getViewportLayout(1280));
   const [reducedMotion, setReducedMotion] = useState(getReducedMotionSnapshot);
 
@@ -91,8 +105,8 @@ export function Endless({
     return images.map((img, i) => {
       const side = i % 2 === 0 ? -1 : 1;
       const base = getPanelBaseSize(img.width, img.height);
-      const jitterX = (((i * 29) % 5) - 2) * 18;
-      const waveY = (((i * 43) % 7) - 3) / 3; // [-1, 1]
+      const jitterX = side * (((i * 29) % 4) * 18);
+      const waveY = (((i * 43) % 7) - 3) / 3;
       return {
         img,
         side,
@@ -127,7 +141,6 @@ export function Endless({
     let isInViewport = true;
     const loopDuration = panelConfigs[0].loopDuration;
     const zSpan = nearZ - farZ;
-
     const playhead = { elapsed: 0 };
 
     const applyFrame = () => {
@@ -171,7 +184,7 @@ export function Endless({
     };
 
     const ctx = gsap.context(() => {
-      const tween = gsap.to(playhead, {
+      const corridorTween = gsap.to(playhead, {
         elapsed: loopDuration,
         duration: loopDuration,
         ease: "none",
@@ -179,16 +192,24 @@ export function Endless({
         onUpdate: applyFrame,
       });
 
-      // Pre-populate the corridor immediately on frame 1
-      tween.totalTime(duration + loopDuration);
+      corridorTween.totalTime(duration + loopDuration);
       applyFrame();
+
+      if (nameRef.current) {
+        gsap.fromTo(
+          nameRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.9, ease: "power2.out" }
+        );
+      }
 
       const syncPlayback = () => {
         const shouldPlay = isInViewport && !document.hidden;
+        sectionEl.setAttribute("data-paused", shouldPlay ? "false" : "true");
         if (shouldPlay) {
-          tween.play();
+          corridorTween.play();
         } else {
-          tween.pause();
+          corridorTween.pause();
         }
       };
 
@@ -222,7 +243,6 @@ export function Endless({
 
   if (images.length === 0) return null;
 
-  // Determine which initial corridor slots appear closest on load for eager priority
   const initialActiveIndices = new Set<number>();
   if (!reducedMotion && panelConfigs.length > 0) {
     for (let i = 0; i < panelConfigs.length; i += 1) {
@@ -239,61 +259,64 @@ export function Endless({
   return (
     <section
       ref={sectionRef}
-      className={`endless-section${className ? ` ${className}` : ""}`}
+      data-paused="false"
+      className={`endless-section${reducedMotion ? " is-reduced-motion" : ""}${className ? ` ${className}` : ""}`}
       aria-labelledby="endless-corridor-heading"
     >
-      <header className="endless-header">
-        <h2 id="endless-corridor-heading" className="endless-heading">
-          {heading}
-        </h2>
-        {subtitle && <p className="endless-subtitle">{subtitle}</p>}
-      </header>
+      <div className="endless-atmosphere" aria-hidden="true" />
 
-      {reducedMotion ? (
-        <div className="endless-static-grid" aria-hidden="true">
-          {images.slice(0, 12).map((img, i) => (
-            <div
-              key={img.src}
-              className="endless-static-card"
-              style={{ aspectRatio: `${img.width} / ${img.height}` }}
-            >
-              <picture className="endless-picture">
-                {img.avifSrcSet && (
-                  <source
-                    type="image/avif"
-                    srcSet={img.avifSrcSet}
-                    sizes={CORRIDOR_SIZES}
-                  />
-                )}
-                {img.webpSrcSet && (
-                  <source
-                    type="image/webp"
-                    srcSet={img.webpSrcSet}
-                    sizes={CORRIDOR_SIZES}
-                  />
-                )}
-                <img
-                  src={img.src}
-                  alt=""
-                  width={img.width}
-                  height={img.height}
-                  loading={i < 6 ? "eager" : "lazy"}
-                  decoding="async"
-                  className="endless-img"
-                />
-              </picture>
-            </div>
+      <svg
+        className="endless-guides"
+        viewBox="0 0 1200 700"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <g stroke="rgba(255,255,255,0.07)" strokeWidth="1" fill="none">
+          <line x1="0" y1="0" x2="600" y2="350" />
+          <line x1="1200" y1="0" x2="600" y2="350" />
+          <line x1="0" y1="700" x2="600" y2="350" />
+          <line x1="1200" y1="700" x2="600" y2="350" />
+          <circle cx="600" cy="350" r="140" strokeDasharray="3 6" />
+          <circle cx="600" cy="350" r="245" strokeOpacity="0.45" />
+        </g>
+      </svg>
+
+      {!reducedMotion && (
+        <div className="endless-particles" aria-hidden="true">
+          {PARTICLES.map((pt, idx) => (
+            <span
+              key={idx}
+              className="endless-particle"
+              style={{
+                left: pt.left,
+                top: pt.top,
+                animationDelay: pt.delay,
+              }}
+            />
           ))}
         </div>
-      ) : (
-        <div className="endless-stage" aria-hidden="true">
+      )}
+
+      {!reducedMotion && (
+        <div className="endless-stage">
           <div className="endless-world">
+            <div className="endless-vanish-anchor">
+              <h2
+                ref={nameRef}
+                id="endless-corridor-heading"
+                className="endless-vanish-name"
+              >
+                {name}
+              </h2>
+            </div>
+
             {panelConfigs.map((cfg, i) => (
               <div
                 key={cfg.img.src}
                 ref={(el) => {
                   panelRefs.current[i] = el;
                 }}
+                aria-hidden="true"
                 className="endless-panel"
                 style={{
                   width: `${cfg.baseWidth}px`,
@@ -329,6 +352,49 @@ export function Endless({
             ))}
           </div>
         </div>
+      )}
+
+      {reducedMotion && (
+        <>
+          <h2 id="endless-corridor-heading" className="endless-reduced-heading">
+            {name}
+          </h2>
+          <div className="endless-static-grid" aria-hidden="true">
+            {images.slice(0, 12).map((img, i) => (
+              <div
+                key={img.src}
+                className="endless-static-card"
+                style={{ aspectRatio: `${img.width} / ${img.height}` }}
+              >
+                <picture className="endless-picture">
+                  {img.avifSrcSet && (
+                    <source
+                      type="image/avif"
+                      srcSet={img.avifSrcSet}
+                      sizes={CORRIDOR_SIZES}
+                    />
+                  )}
+                  {img.webpSrcSet && (
+                    <source
+                      type="image/webp"
+                      srcSet={img.webpSrcSet}
+                      sizes={CORRIDOR_SIZES}
+                    />
+                  )}
+                  <img
+                    src={img.src}
+                    alt=""
+                    width={img.width}
+                    height={img.height}
+                    loading={i < 6 ? "eager" : "lazy"}
+                    decoding="async"
+                    className="endless-img"
+                  />
+                </picture>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </section>
   );
