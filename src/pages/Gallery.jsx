@@ -1,153 +1,68 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PageHeader, useMediaQuery } from "@/components/editorial/EditorialUI";
 import Coverflow3D from "@/components/editorial/Coverflow3D";
+import { GALLERY_POSTS, GALLERY_TABS } from "../data/galleryImages";
 import "../CSS/Gallery.css";
 
-const IMAGES = {
-  personal: [
-    {
-      id: 1,
-      caption: "Exploring the historic vibes of Golconda Fort 🏰✨ Travel, culture, and inspiration in one place.",
-      photos: ["/gallery/golconda1.jpg"],
-    },
-    {
-      id: 2,
-      caption: "Walking through history at Golconda 🧭 A refreshing escape that fuels creativity.",
-      photos: ["/gallery/golconda2.jpg"],
-    },
-    {
-      id: 3,
-      caption: "Golconda Fort visit 🏰 Capturing moments where heritage meets passion for travel.",
-      photos: ["/gallery/golconda3.jpg"],
-    },
-    {
-      id: 5,
-      caption: "Rameswaram vibes 🌊🛕 A calm mind and grateful heart after this sacred visit.",
-      photos: ["/gallery/rameswaram2.jpg"],
-    },
-    {
-      id: 4,
-      caption: "Spiritual journey to Rameswaram Temple 🛕✨ Finding peace and positive energy.",
-      photos: ["/gallery/rameswaram1.jpg"],
-    },
-    {
-      id: 6,
-      caption: "Blessed moments at Rameswaram 🛕 Traveling teaches balance between life and work.",
-      photos: ["/gallery/rameswaram3.jpg"],
-    },
-    {
-      id: 7,
-      caption: "NCC journey 🇮🇳 Learning leadership, discipline, and teamwork through real-world training experiences.",
-      photos: ["/gallery/ncc1.jpg"],
-    },
-    {
-      id: 9,
-      caption: "NCC Camp Leadership 🏕️ Leading with responsibility, teamwork, and discipline during training camps.",
-      photos: ["/gallery/ncc-camp.jpeg"],
-    },
-    {
-      id: 10,
-      caption: "Stronger together 🤝 Moments with friends that taught unity, discipline, and lifelong teamwork.",
-      photos: ["/gallery/friends-unity.jpeg"],
-    },
-  ],
-  projects: [
-    {
-      id: 1,
-      caption:
-        "🎓 MCA Study Hub – Full-stack academic platform for accessing notes and previous-year papers with JWT auth, admin dashboard, cloud PDFs, and dark/light mode.",
-      photos: [
-        "/gallery/mcastudy1.png",
-        "/gallery/mcastudy2.png",
-        "/gallery/mcastudy3.png",
-        "/gallery/mcastudy4.png",
-      ],
-    },
-    {
-      id: 2,
-      caption:
-        "⚡ Smart EV Station Locator – Python full-stack app to search nearby charging stations, view availability, and manage stations via Django Admin.",
-      photos: [
-        "/gallery/ev1.jpg",
-        "/gallery/ev2.jpg",
-        "/gallery/ev3.jpg",
-        "/gallery/ev4.jpg",
-      ],
-    },
-    {
-      id: 3,
-      caption:
-        "🍽 Smart Canteen Menu System – Django full-stack ordering system with cart, authentication, admin CRUD, analytics, and production deployment.",
-      photos: [
-        "/gallery/canteen1.jpg",
-        "/gallery/canteen2.jpg",
-        "/gallery/canteen3.jpg",
-        "/gallery/canteen4.jpg",
-      ],
-    },
-    {
-      id: 4,
-      caption:
-        "💼 Personal Portfolio – React-based responsive portfolio showcasing projects, skills, and animations using Framer Motion.",
-      photos: [
-        "/gallery/portfolio1.png",
-        "/gallery/portfolio2.png",
-        "/gallery/portfolio3.png",
-        "/gallery/portfolio4.png",
-      ],
-    },
-  ],
-  achievements: [
-    {
-      id: 1,
-      caption: "🥈 Won 2nd Prize in Webathon conducted by 10Coders for building a full-stack web application.",
-      photos: ["/gallery/webathon.jpg"],
-    },
-    {
-      id: 2,
-      caption: "🥈 Secured 2nd Prize in Coding Challenge for problem-solving and algorithmic skills.",
-      photos: ["/gallery/codingchallenge.png"],
-    },
-  ],
-};
-
-const pageVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      when: "beforeChildren",
-      staggerChildren: 0.2,
-      duration: 0.8,
-      ease: "easeOut",
-    },
-  },
-};
-
-const childVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-};
+const DESKTOP_SINGLE_SIZES =
+  "(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(50vw - 48px), 380px";
+const DESKTOP_MULTI_SIZES = "(max-width: 639px) calc(50vw - 32px), 380px";
+const COVERFLOW_SIZES = "(max-width: 639px) 78vw, 420px";
+const ZOOM_SIZES = "(max-width: 1200px) 90vw, 1400px";
 
 const tabContentVariants = {
-  hidden: { opacity: 0, y: 30, scale: 0.98 },
+  hidden: { opacity: 0, y: 16 },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { duration: 0.5, ease: "easeOut" },
+    transition: { duration: 0.28, ease: "easeOut" },
   },
-  exit: { opacity: 0, y: -30, scale: 0.98, transition: { duration: 0.4 } },
+  exit: { opacity: 0, y: -12, transition: { duration: 0.2 } },
 };
 
+function ResponsivePicture({
+  photo,
+  sizes,
+  pictureClassName = "gallery-picture",
+  imgClassName,
+  loading = "lazy",
+  fetchPriority,
+}) {
+  return (
+    <picture className={pictureClassName}>
+      {photo.avifSrcSet && (
+        <source type="image/avif" srcSet={photo.avifSrcSet} sizes={sizes} />
+      )}
+      {photo.webpSrcSet && (
+        <source type="image/webp" srcSet={photo.webpSrcSet} sizes={sizes} />
+      )}
+      <img
+        src={photo.src}
+        alt={photo.alt}
+        title={photo.title}
+        width={photo.width}
+        height={photo.height}
+        loading={loading}
+        decoding="async"
+        className={imgClassName}
+        {...(fetchPriority ? { fetchpriority: fetchPriority } : {})}
+      />
+    </picture>
+  );
+}
+
 export default function Gallery() {
-  const [tab, setTab] = useState("personal");
+  const [tab, setTab] = useState("all");
   const [zoom, setZoom] = useState({ img: null, post: null, index: 0 });
   const isMobileTablet = useMediaQuery("(max-width: 1023px)");
   const modalTouchRef = useRef(null);
+
+  const filteredPosts = useMemo(() => {
+    if (tab === "all") return GALLERY_POSTS;
+    return GALLERY_POSTS.filter((post) => post.tab === tab);
+  }, [tab]);
 
   const openZoom = (post, index) =>
     setZoom({ img: post.photos[index], post, index });
@@ -189,7 +104,7 @@ export default function Gallery() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.25 }}
           onClick={closeZoom}
           onTouchStart={(e) => {
             const t = e.touches[0];
@@ -208,17 +123,28 @@ export default function Gallery() {
             }
           }}
         >
-          <motion.img
-            key={zoom.img}
-            src={zoom.img}
-            alt="zoom"
-            className="zoom-img"
-            initial={{ scale: 0.92, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.92, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={(e) => e.stopPropagation()}
-          />
+          <div className="zoom-figure" onClick={(e) => e.stopPropagation()}>
+            <motion.div
+              key={zoom.img.src}
+              className="zoom-media"
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ duration: 0.22 }}
+            >
+              <ResponsivePicture
+                photo={zoom.img}
+                sizes={ZOOM_SIZES}
+                pictureClassName="zoom-picture"
+                imgClassName="zoom-img"
+                loading="eager"
+                fetchPriority="high"
+              />
+            </motion.div>
+            {zoom.post?.caption && (
+              <p className="zoom-caption">{zoom.post.caption}</p>
+            )}
+          </div>
 
           {zoom.post?.photos.length > 1 && (
             <>
@@ -270,51 +196,57 @@ export default function Gallery() {
             role="Visual Archive"
             firstWord="My"
             restTitle="Gallery"
-            description="Moments from travel, builds, NCC leadership, and hackathons."
+            description="Photographs across technology exhibitions, NCC leadership camps, travel, achievements, and software projects."
           />
 
           <div className="ed-tabs" role="tablist" aria-label="Gallery categories">
-            {["personal", "projects", "achievements"].map((type) => (
+            {GALLERY_TABS.map(({ id, label }) => (
               <button
-                key={type}
+                key={id}
                 type="button"
                 role="tab"
-                aria-selected={tab === type}
-                className={`ed-tab${tab === type ? " is-active" : ""}`}
-                onClick={() => setTab(type)}
+                aria-selected={tab === id}
+                className={`ed-tab${tab === id ? " is-active" : ""}`}
+                onClick={() => setTab(id)}
               >
-                {type.charAt(0).toUpperCase() + type.slice(1)}
+                {label}
               </button>
             ))}
           </div>
 
           <Coverflow3D
-            items={IMAGES[tab]}
-            getKey={(post) => `${tab}-${post.id}`}
-            ariaLabel={`${tab} gallery coverflow`}
+            items={filteredPosts}
+            getKey={(post) => post.id}
+            ariaLabel="Portfolio photo gallery carousel"
             onActivateCenter={(post) => openZoom(post, 0)}
-            renderSlide={(post, idx) => (
-              <div className="ed-cf-card">
-                <div className="ed-cf-media">
-                  <img
-                    src={post.photos[0]}
-                    alt={post.caption}
-                    loading="lazy"
-                    decoding="async"
-                    className="ed-cf-img"
-                  />
-                  {post.photos.length > 1 && (
-                    <span className="ed-cf-badge">{post.photos.length} photos</span>
-                  )}
+            renderSlide={(post, idx) => {
+              const leadPhoto = post.photos[0];
+              return (
+                <div className="ed-cf-card">
+                  <div className="ed-cf-media">
+                    <ResponsivePicture
+                      photo={leadPhoto}
+                      sizes={COVERFLOW_SIZES}
+                      pictureClassName="ed-cf-picture"
+                      imgClassName="ed-cf-img"
+                      loading={idx === 0 ? "eager" : "lazy"}
+                      fetchPriority={idx === 0 ? "high" : "low"}
+                    />
+                    {post.photos.length > 1 && (
+                      <span className="ed-cf-badge">
+                        {post.photos.length} photos
+                      </span>
+                    )}
+                  </div>
+                  <div className="ed-cf-body">
+                    <span className="ed-cf-index">
+                      {post.category} · {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <p className="ed-cf-caption">{post.caption}</p>
+                  </div>
                 </div>
-                <div className="ed-cf-body">
-                  <span className="ed-cf-index">
-                    {tab} · {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <p className="ed-cf-caption">{post.caption}</p>
-                </div>
-              </div>
-            )}
+              );
+            }}
           />
         </div>
         {zoomOverlay}
@@ -322,72 +254,99 @@ export default function Gallery() {
     );
   }
 
-  return (
-    <motion.section
-      className="gallery-container"
-      variants={pageVariants}
-      initial="hidden"
-      animate="visible"
-      exit="hidden"
-    >
-      <motion.h1 className="gallery-title" variants={childVariants}>
-        Gallery
-      </motion.h1>
+  let runningImageIndex = 0;
 
-      <motion.div className="tab-buttons" variants={childVariants}>
-        {["personal", "projects", "achievements"].map((type) => (
+  return (
+    <section className="gallery-container" id="gallery" aria-labelledby="gallery-heading">
+      <header className="gallery-header">
+        <h1 id="gallery-heading" className="gallery-title">
+          Gallery
+        </h1>
+        <p className="gallery-subtitle">
+          Photographs of Shanmukha Penta across technology exhibitions, NCC leadership camps, travel, awards, and full-stack software projects.
+        </p>
+      </header>
+
+      <div className="tab-buttons" role="tablist" aria-label="Gallery categories">
+        {GALLERY_TABS.map(({ id, label }) => (
           <motion.button
-            key={type}
-            className={`tab ${tab === type ? "active" : ""}`}
-            onClick={() => setTab(type)}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className={`tab ${tab === id ? "active" : ""}`}
+            onClick={() => setTab(id)}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
           >
-            {type.charAt(0).toUpperCase() + type.slice(1)}
+            {label}
           </motion.button>
         ))}
-      </motion.div>
+      </div>
 
       <AnimatePresence mode="wait">
         <motion.div
           key={tab}
           className="post-feed"
           variants={tabContentVariants}
-          initial="hidden"
+          initial={false}
           animate="visible"
           exit="exit"
         >
-          {IMAGES[tab].map((post) => (
-            <motion.div
-              key={post.id}
-              className="post-card"
-              variants={childVariants}
-              whileHover={{ y: -4 }}
-            >
-              <p className="caption">{post.caption}</p>
-              <div
-                className={`photo-grid ${
-                  post.photos.length > 1 ? "multi" : "single"
-                }`}
+          {filteredPosts.map((post) => {
+            const isSingle = post.photos.length === 1;
+            const photoSizes = isSingle
+              ? DESKTOP_SINGLE_SIZES
+              : DESKTOP_MULTI_SIZES;
+
+            return (
+              <motion.figure
+                key={post.id}
+                className={`post-card${isSingle ? "" : " post-card-wide"}`}
+                whileHover={{ y: -4 }}
               >
-                {post.photos.map((src, i) => (
-                  <motion.div
-                    key={i}
-                    className="photo-item"
-                    whileHover={{ scale: 1.05 }}
-                    transition={{ type: "spring", stiffness: 250 }}
-                    onClick={() => openZoom(post, i)}
-                  >
-                    <img src={src} alt="gallery" />
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+                <div className="post-meta">
+                  <span className="post-category">{post.category}</span>
+                  <h2 className="post-title">{post.title}</h2>
+                </div>
+
+                <div className={`photo-grid ${isSingle ? "single" : "multi"}`}>
+                  {post.photos.map((photo, i) => {
+                    const currentIdx = runningImageIndex;
+                    runningImageIndex += 1;
+                    const loadingMode = currentIdx < 6 ? "eager" : "lazy";
+                    const priority = currentIdx === 0 ? "high" : undefined;
+
+                    return (
+                      <button
+                        key={photo.src}
+                        type="button"
+                        className="photo-item"
+                        style={{
+                          aspectRatio: `${photo.width} / ${photo.height}`,
+                        }}
+                        aria-label={`View ${photo.title}`}
+                        onClick={() => openZoom(post, i)}
+                      >
+                        <ResponsivePicture
+                          photo={photo}
+                          sizes={photoSizes}
+                          loading={loadingMode}
+                          fetchPriority={priority}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <figcaption className="caption">{post.caption}</figcaption>
+              </motion.figure>
+            );
+          })}
         </motion.div>
       </AnimatePresence>
 
       {zoomOverlay}
-    </motion.section>
+    </section>
   );
 }
