@@ -81,9 +81,9 @@ export default function Home() {
       }}
       portrait={{
         src: '/portrait.png',
-        alt: 'Penta Shanmukha',
-        width: 1369,
-        height: 864,
+        alt: 'Shanmukha Penta – Software Engineer at Datapoint',
+        width: 1100,
+        height: 1430,
       }}
       books={FEATURED_PROJECTS}
       bookCard={{
