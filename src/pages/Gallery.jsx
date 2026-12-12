@@ -3,7 +3,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PageHeader, useMediaQuery } from "@/components/editorial/EditorialUI";
 import Coverflow3D from "@/components/editorial/Coverflow3D";
-import { GALLERY_POSTS, GALLERY_TABS } from "../data/galleryImages";
+import { Endless } from "@/components/ui/endless";
+import {
+  ALL_GALLERY_IMAGES,
+  GALLERY_POSTS,
+  GALLERY_TABS,
+} from "../data/galleryImages";
 import "../CSS/Gallery.css";
 
 const DESKTOP_SINGLE_SIZES =
@@ -190,7 +195,9 @@ export default function Gallery() {
 
   if (isMobileTablet) {
     return (
-      <section className="ed-page" id="gallery">
+      <>
+        <Endless images={ALL_GALLERY_IMAGES} />
+        <section className="ed-page" id="gallery">
         <div className="ed-wrap">
           <PageHeader
             role="Visual Archive"
@@ -251,13 +258,16 @@ export default function Gallery() {
         </div>
         {zoomOverlay}
       </section>
+      </>
     );
   }
 
   let runningImageIndex = 0;
 
   return (
-    <section className="gallery-container" id="gallery" aria-labelledby="gallery-heading">
+    <>
+      <Endless images={ALL_GALLERY_IMAGES} />
+      <section className="gallery-container" id="gallery" aria-labelledby="gallery-heading">
       <header className="gallery-header">
         <h1 id="gallery-heading" className="gallery-title">
           Gallery
@@ -348,5 +358,6 @@ export default function Gallery() {
 
       {zoomOverlay}
     </section>
+    </>
   );
 }
