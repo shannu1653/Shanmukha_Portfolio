@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 const SITE_URL = 'https://shanmukhapenta.vercel.app'
 
 const DEFAULT_OG_IMAGE = `${SITE_URL}/portrait.png`
+const DEFAULT_OG_IMAGE_ALT = 'Shanmukha Penta – Software Engineer at Datapoint'
 
 export const ROUTE_SEO = {
   '/': {
@@ -12,6 +13,7 @@ export const ROUTE_SEO = {
       'Shanmukha Penta — Software Engineer specializing in Python, Django, AI, and Machine Learning. Explore projects, technical skills, and resume.',
     canonical: `${SITE_URL}/`,
     image: DEFAULT_OG_IMAGE,
+    imageAlt: DEFAULT_OG_IMAGE_ALT,
   },
   '/about': {
     title: 'About Shanmukha Penta | Software Engineer & Python Developer',
@@ -19,6 +21,7 @@ export const ROUTE_SEO = {
       'About Shanmukha Penta, an MCA graduate and Software Engineer focused on Python, Django, REST APIs, Artificial Intelligence, and Machine Learning.',
     canonical: `${SITE_URL}/about`,
     image: DEFAULT_OG_IMAGE,
+    imageAlt: DEFAULT_OG_IMAGE_ALT,
   },
   '/projects': {
     title: 'Projects | Shanmukha Penta — Python, Django & React Portfolio',
@@ -26,6 +29,7 @@ export const ROUTE_SEO = {
       'Explore full-stack projects by Shanmukha Penta built with Python, Django, Django REST Framework, React, and MySQL, including MCA Study Hub.',
     canonical: `${SITE_URL}/projects`,
     image: `${SITE_URL}/gallery/portfolio.png`,
+    imageAlt: 'Featured projects preview from Shanmukha Penta portfolio',
   },
   '/skills': {
     title: 'Technical Skills | Shanmukha Penta — Python, Django & AI',
@@ -33,6 +37,7 @@ export const ROUTE_SEO = {
       "View Shanmukha Penta's software engineering stack: Python, Django, Django REST Framework, React.js, JavaScript, MySQL, REST APIs, and Machine Learning tools.",
     canonical: `${SITE_URL}/skills`,
     image: DEFAULT_OG_IMAGE,
+    imageAlt: DEFAULT_OG_IMAGE_ALT,
   },
   '/resume': {
     title: 'Resume | Shanmukha Penta — Software Engineer & Django Developer',
@@ -40,6 +45,7 @@ export const ROUTE_SEO = {
       "Review and download Shanmukha Penta's resume covering MCA education, AI/ML and frontend internships, and Python, Django, and web development projects.",
     canonical: `${SITE_URL}/resume`,
     image: DEFAULT_OG_IMAGE,
+    imageAlt: DEFAULT_OG_IMAGE_ALT,
   },
   '/certificates': {
     title: 'Certificates & Awards | Shanmukha Penta',
@@ -47,6 +53,7 @@ export const ROUTE_SEO = {
       "View Shanmukha Penta's certifications, internships, and hackathon awards in AI, Machine Learning, Data Analytics, AWS, and Web Development.",
     canonical: `${SITE_URL}/certificates`,
     image: `${SITE_URL}/certs/webathon.jpg`,
+    imageAlt: 'Technical certificate and hackathon award earned by Shanmukha Penta',
   },
   '/gallery': {
     title: 'Photo & Project Gallery | Shanmukha Penta',
@@ -54,6 +61,7 @@ export const ROUTE_SEO = {
       "Browse visual highlights of Shanmukha Penta's software engineering projects, hackathon achievements, NCC leadership camps, and personal milestones.",
     canonical: `${SITE_URL}/gallery`,
     image: `${SITE_URL}/gallery/golconda1.jpg`,
+    imageAlt: 'Photo gallery highlight from Shanmukha Penta portfolio',
   },
   '/blog': {
     title: 'Engineering Blog & Notes | Shanmukha Penta',
@@ -61,6 +69,7 @@ export const ROUTE_SEO = {
       "Read Shanmukha Penta's reflections on Artificial Intelligence, Machine Learning in healthcare, clean code, software engineering, and web design.",
     canonical: `${SITE_URL}/blog`,
     image: DEFAULT_OG_IMAGE,
+    imageAlt: DEFAULT_OG_IMAGE_ALT,
   },
   '/contact': {
     title: 'Contact Shanmukha Penta | Software Engineer',
@@ -68,6 +77,7 @@ export const ROUTE_SEO = {
       'Get in touch with Shanmukha Penta for Software Engineer, Python Developer, Django Developer, and full-stack web development opportunities or collaborations.',
     canonical: `${SITE_URL}/contact`,
     image: DEFAULT_OG_IMAGE,
+    imageAlt: DEFAULT_OG_IMAGE_ALT,
   },
 }
 
@@ -131,6 +141,7 @@ export default function RouteSeo() {
       ? seo.description
       : "The requested page could not be found on Shanmukha Penta's portfolio."
     const image = isKnownRoute ? seo.image : DEFAULT_OG_IMAGE
+    const imageAlt = isKnownRoute ? seo.imageAlt : DEFAULT_OG_IMAGE_ALT
     const robots = isKnownRoute ? 'index, follow' : 'noindex, nofollow'
 
     document.title = title
@@ -149,11 +160,13 @@ export default function RouteSeo() {
     upsertMeta('property', 'og:description', description)
     upsertMeta('property', 'og:type', 'website')
     upsertMeta('property', 'og:image', image)
+    upsertMeta('property', 'og:image:alt', imageAlt)
 
     upsertMeta('name', 'twitter:card', 'summary_large_image')
     upsertMeta('name', 'twitter:title', title)
     upsertMeta('name', 'twitter:description', description)
     upsertMeta('name', 'twitter:image', image)
+    upsertMeta('name', 'twitter:image:alt', imageAlt)
   }, [pathname])
 
   return null

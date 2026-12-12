@@ -122,9 +122,9 @@ export default function AboutMe() {
           <Card tone='paper' tilt lift className='ed-about-photo-card'>
             <img
               src='/portrait.png'
-              alt='Shanmukha Penta'
-              width={1369}
-              height={864}
+              alt='Shanmukha Penta – Software Engineer at Datapoint'
+              width={1100}
+              height={1430}
               className='ed-about-photo'
             />
           </Card>
