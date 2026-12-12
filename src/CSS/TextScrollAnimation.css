@@ -1,0 +1,163 @@
+.text-scroll-section {
+  position: relative;
+  height: 250vh;
+  min-height: 1500px;
+  background: #080808;
+  overflow: clip;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.text-scroll-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 560px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.055), transparent 24%),
+    linear-gradient(145deg, #090909 0%, #050505 100%);
+  perspective: 1100px;
+  isolation: isolate;
+}
+
+.text-scroll-aura {
+  position: absolute;
+  width: min(42vw, 560px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  filter: blur(70px);
+  z-index: -1;
+}
+
+.text-scroll-stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.text-scroll-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 138px;
+  height: 102px;
+  margin: -51px 0 0 -69px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #151515;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.text-scroll-card picture,
+.text-scroll-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.text-scroll-card img {
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.text-scroll-name {
+  position: relative;
+  z-index: 20;
+  margin: 0;
+  color: #f8f8f6;
+  font-family: var(--ea-font-display, "Inter", system-ui, sans-serif);
+  font-size: clamp(18px, 3.2vw, 48px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: clamp(0.16em, 0.8vw, 0.24em);
+  text-indent: clamp(0.16em, 0.8vw, 0.24em);
+  text-align: center;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.95),
+    0 0 42px rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+}
+
+.text-scroll-card-static {
+  transform: translate3d(var(--static-x), var(--static-y), 0);
+  opacity: 1;
+  rotate: 0deg;
+}
+
+@media (max-width: 1023px) {
+  .text-scroll-section {
+    height: 230vh;
+    min-height: 1380px;
+  }
+
+  .text-scroll-card {
+    width: 132px;
+    height: 96px;
+    margin: -48px 0 0 -66px;
+  }
+}
+
+@media (max-width: 639px) {
+  .text-scroll-section {
+    height: 220vh;
+    min-height: 1320px;
+  }
+
+  .text-scroll-sticky {
+    min-height: 520px;
+  }
+
+  .text-scroll-card {
+    width: 112px;
+    height: 82px;
+    margin: -41px 0 0 -56px;
+    border-radius: 6px;
+  }
+
+  .text-scroll-name {
+    font-size: clamp(15px, 5vw, 22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-scroll-section {
+    height: auto;
+    min-height: 720px;
+  }
+
+  .text-scroll-sticky {
+    position: relative;
+    height: auto;
+    min-height: 720px;
+    padding: 80px 12px;
+  }
+
+  .text-scroll-stage {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 112px));
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .text-scroll-card-static {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0;
+    transform: none;
+  }
+
+  .text-scroll-name {
+    position: absolute;
+  }
+}

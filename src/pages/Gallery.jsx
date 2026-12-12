@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PageHeader, useMediaQuery } from "@/components/editorial/EditorialUI";
 import Coverflow3D from "@/components/editorial/Coverflow3D";
 import { Endless } from "@/components/ui/endless";
+import TextScrollAnimation from "@/components/ui/text-scroll-animation";
 import {
   ALL_GALLERY_IMAGES,
   GALLERY_POSTS,
@@ -197,6 +198,7 @@ export default function Gallery() {
     return (
       <>
         <Endless images={ALL_GALLERY_IMAGES} />
+        <TextScrollAnimation images={ALL_GALLERY_IMAGES} />
         <section className="ed-page" id="gallery">
         <div className="ed-wrap">
           <PageHeader
@@ -267,6 +269,7 @@ export default function Gallery() {
   return (
     <>
       <Endless images={ALL_GALLERY_IMAGES} />
+      <TextScrollAnimation images={ALL_GALLERY_IMAGES} />
       <section className="gallery-container" id="gallery" aria-labelledby="gallery-heading">
       <header className="gallery-header">
         <h1 id="gallery-heading" className="gallery-title">
