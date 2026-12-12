@@ -3,6 +3,9 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 :root {
+  --color-background: #060913;
+  --color-foreground: #f8fafc;
+
   --ea-page: #f6f4f0;
   --ea-ink: #171412;
   --ea-accent: #ff4829;

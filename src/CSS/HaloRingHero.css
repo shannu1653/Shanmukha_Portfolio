@@ -1,0 +1,268 @@
+.halo-ring-hero {
+  --color-background: #060913;
+  --color-foreground: #f8fafc;
+  position: relative;
+  width: 100%;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--color-foreground);
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(ellipse at 50% 28%, rgba(35, 54, 80, 0.22), transparent 34%),
+    radial-gradient(ellipse at 50% 42%, rgba(32, 63, 107, 0.28), transparent 58%),
+    var(--halo-sky);
+  background-position: center;
+  background-size: cover;
+  touch-action: pan-y;
+}
+
+.halo-ring-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.halo-ring-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.halo-ring-stage.is-card-hovered {
+  cursor: pointer;
+}
+
+.halo-ring-stage.is-dragging.is-card-hovered {
+  cursor: grabbing;
+}
+
+.halo-ring-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.halo-ring-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  align-content: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 72px);
+}
+
+.halo-ring-fallback picture {
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+}
+
+.halo-ring-fallback img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.halo-ring-nav {
+  position: absolute;
+  z-index: 4;
+  top: clamp(20px, 4vh, 42px);
+  right: clamp(20px, 5vw, 76px);
+  left: clamp(20px, 5vw, 76px);
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(16px, 2.5vw, 36px);
+  pointer-events: auto;
+}
+
+.halo-ring-nav a {
+  color: var(--color-foreground);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.halo-ring-nav a:hover {
+  color: #a7d6ff;
+}
+
+.halo-ring-copy {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9);
+}
+
+.halo-ring-copy h2 {
+  position: relative;
+  z-index: 6;
+  margin: 0;
+  color: var(--color-foreground);
+  font-family: var(--ea-font-display, "Inter", system-ui, sans-serif);
+  font-size: clamp(2.2rem, 8vw, 6.2rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-shadow: 0 3px 20px rgba(0, 0, 0, 0.78);
+  text-transform: uppercase;
+}
+
+.halo-ring-suffix {
+  display: inline-block;
+  margin-left: 0.12em;
+}
+
+.halo-ring-headline {
+  max-width: 720px;
+  margin-top: clamp(16px, 2.5vh, 28px);
+}
+
+.halo-ring-headline p {
+  margin: 6px 0;
+  color: rgba(235, 243, 255, 0.88);
+  font-size: clamp(0.88rem, 1.7vw, 1.18rem);
+  line-height: 1.5;
+}
+
+.halo-ring-headline .is-underlined {
+  text-decoration: underline;
+  text-decoration-color: rgba(132, 199, 255, 0.86);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.halo-ring-stats {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: clamp(22px, 5vh, 54px);
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(28px, 8vw, 112px);
+  margin: 0;
+  padding: 0 20px;
+  pointer-events: none;
+  text-align: center;
+}
+
+.halo-ring-stats div {
+  display: grid;
+  gap: 3px;
+}
+
+.halo-ring-stats dt {
+  color: rgba(218, 228, 245, 0.74);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.halo-ring-stats dd {
+  margin: 0;
+  color: var(--color-foreground);
+  font-size: clamp(1.05rem, 2.4vw, 1.55rem);
+  font-weight: 700;
+}
+
+.halo-ring-loading {
+  position: absolute;
+  z-index: 5;
+  top: 20px;
+  left: 50%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(5, 8, 16, 0.74);
+  color: rgba(241, 247, 255, 0.86);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  transform: translateX(-50%);
+}
+
+.halo-ring-loading span {
+  color: #a7d6ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.halo-ring-sr-images {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .halo-ring-hero {
+    min-height: 520px;
+  }
+
+  .halo-ring-copy {
+    padding: 20px;
+  }
+
+  .halo-ring-copy h2 {
+    font-size: clamp(2rem, 12vw, 3.4rem);
+    letter-spacing: 0.08em;
+  }
+
+  .halo-ring-headline {
+    max-width: 340px;
+    margin-top: 14px;
+  }
+
+  .halo-ring-headline p {
+    margin: 4px 0;
+    font-size: 0.84rem;
+  }
+
+  .halo-ring-stats {
+    bottom: 20px;
+    gap: clamp(14px, 5vw, 28px);
+  }
+
+  .halo-ring-stats dt {
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+
+  .halo-ring-stats dd {
+    font-size: 1rem;
+  }
+
+  .halo-ring-nav {
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .halo-ring-nav a {
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo-ring-stage {
+    cursor: default;
+  }
+}

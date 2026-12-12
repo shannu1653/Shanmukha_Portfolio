@@ -4,13 +4,51 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PageHeader, useMediaQuery } from "@/components/editorial/EditorialUI";
 import Coverflow3D from "@/components/editorial/Coverflow3D";
 import { Endless } from "@/components/ui/endless";
-import TextScrollAnimation from "@/components/ui/text-scroll-animation";
 import {
   ALL_GALLERY_IMAGES,
   GALLERY_POSTS,
   GALLERY_TABS,
 } from "../data/galleryImages";
 import "../CSS/Gallery.css";
+
+const HaloRingHero = React.lazy(() =>
+  import("@/components/ui/halo-ring-hero")
+);
+
+const HALO_GALLERY_CARDS = ALL_GALLERY_IMAGES.slice(0, 32).map((photo) => ({
+  src: photo.src,
+  alt: photo.alt,
+  title: photo.title,
+  avifSrcSet: photo.avifSrcSet,
+  webpSrcSet: photo.webpSrcSet,
+}));
+
+const HALO_HEADLINE = [
+  [
+    { text: "I build " },
+    { text: "web apps", underline: true },
+    { text: " and " },
+    { text: "Python projects", underline: true },
+  ],
+  [
+    { text: "Explore my " },
+    { text: "gallery", underline: true },
+    { text: " and " },
+    { text: "get in touch", underline: true },
+    { text: "." },
+  ],
+];
+
+const HALO_STATS = [
+  { value: 7, label: "Projects" },
+  { value: 9, label: "Certificates" },
+  {
+    value: ALL_GALLERY_IMAGES.filter(
+      (photo) => photo.category === "Technology & Industry Events"
+    ).length,
+    label: "Event Photos",
+  },
+];
 
 const DESKTOP_SINGLE_SIZES =
   "(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(50vw - 48px), 380px";
@@ -72,6 +110,23 @@ export default function Gallery() {
 
   const openZoom = (post, index) =>
     setZoom({ img: post.photos[index], post, index });
+
+  const openHaloImage = (card) => {
+    const post = GALLERY_POSTS.find((item) =>
+      item.photos.some((photo) => photo.src === card.src)
+    );
+    if (!post) {
+      console.error(`Could not find a gallery post for image: ${card.src}`);
+      return;
+    }
+
+    const photoIndex = post.photos.findIndex((photo) => photo.src === card.src);
+    if (photoIndex < 0) {
+      console.error(`Could not find the gallery image in its post: ${card.src}`);
+      return;
+    }
+    openZoom(post, photoIndex);
+  };
 
   const closeZoom = () => setZoom({ img: null, post: null, index: 0 });
 
@@ -194,11 +249,30 @@ export default function Gallery() {
     </AnimatePresence>
   );
 
+  const haloRingHero = (
+    <React.Suspense
+      fallback={
+        <div className="halo-ring-hero-fallback" aria-hidden="true" />
+      }
+    >
+      <HaloRingHero
+        height="100svh"
+        name="Shanmukh"
+        nameSuffix=""
+        loadingLabel="Loading gallery"
+        cards={HALO_GALLERY_CARDS}
+        onOpenImage={openHaloImage}
+        links={[]}
+        headline={HALO_HEADLINE}
+        stats={HALO_STATS}
+      />
+    </React.Suspense>
+  );
+
   if (isMobileTablet) {
     return (
       <>
         <Endless images={ALL_GALLERY_IMAGES} />
-        <TextScrollAnimation images={ALL_GALLERY_IMAGES} />
         <section className="ed-page" id="gallery">
         <div className="ed-wrap">
           <PageHeader
@@ -222,6 +296,8 @@ export default function Gallery() {
               </button>
             ))}
           </div>
+
+          {haloRingHero}
 
           <Coverflow3D
             items={filteredPosts}
@@ -269,7 +345,6 @@ export default function Gallery() {
   return (
     <>
       <Endless images={ALL_GALLERY_IMAGES} />
-      <TextScrollAnimation images={ALL_GALLERY_IMAGES} />
       <section className="gallery-container" id="gallery" aria-labelledby="gallery-heading">
       <header className="gallery-header">
         <h1 id="gallery-heading" className="gallery-title">
@@ -296,6 +371,8 @@ export default function Gallery() {
           </motion.button>
         ))}
       </div>
+
+      {haloRingHero}
 
       <AnimatePresence mode="wait">
         <motion.div
