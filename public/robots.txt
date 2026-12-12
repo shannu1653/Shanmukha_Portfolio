@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://shanmukhapenta.vercel.app/sitemap.xml
+Sitemap: https://shanmukhapenta.vercel.app/image-sitemap.xml

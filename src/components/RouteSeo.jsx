@@ -58,10 +58,10 @@ export const ROUTE_SEO = {
   '/gallery': {
     title: 'Photo & Project Gallery | Shanmukha Penta',
     description:
-      "Browse visual highlights of Shanmukha Penta's software engineering projects, hackathon achievements, NCC leadership camps, and personal milestones.",
+      "Browse Shanmukha Penta's photo gallery showcasing software projects, technology exhibitions, NCC camps, hackathon awards, and travel photography.",
     canonical: `${SITE_URL}/gallery`,
-    image: `${SITE_URL}/gallery/golconda1.jpg`,
-    imageAlt: 'Photo gallery highlight from Shanmukha Penta portfolio',
+    image: `${SITE_URL}/images/shanmukha-penta/shanmukha-penta-himtex-guest-area-professional-portrait-hyderabad.jpeg`,
+    imageAlt: 'Shanmukha Penta in business-casual attire at HIMTEX Hyderabad',
   },
   '/blog': {
     title: 'Engineering Blog & Notes | Shanmukha Penta',
