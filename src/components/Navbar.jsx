@@ -6,6 +6,7 @@ import { EASE, InkButton, useMediaQuery } from "@/components/editorial/Editorial
 const DESKTOP_LINKS = [
   { label: "Home", to: "/" },
   { label: "Projects", to: "/projects" },
+  { label: "Gallery", to: "/gallery" },
   { label: "Skills", to: "/skills" },
   { label: "About", to: "/about" },
   { label: "Resume", to: "/resume" },
